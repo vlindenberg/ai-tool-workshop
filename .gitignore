@@ -1,0 +1,23 @@
+node_modules
+.DS_Store
+dist
+dist-ssr
+*.local
+.env
+.nitro
+.tanstack
+.wrangler
+.output
+.vinxi
+__unconfig*
+todos.json
+
+# Reference photos from other brands: never committed
+sample-clothes/
+
+# Local Claude Code settings stay on this machine
+.claude/settings.local.json
+
+# Third-party Impeccable design tool: stays local, not published
+.claude/skills/
+.claude/agents/

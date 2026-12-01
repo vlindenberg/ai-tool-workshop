@@ -1,0 +1,490 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-01T00:00:00Z",
+  "title": "Design System: My wardrobe",
+  "extensions": {
+    "colorMeta": {
+      "paper": {
+        "role": "neutral",
+        "displayName": "Sketchbook Paper",
+        "canonical": "#fdfdfb",
+        "tonalRamp": [
+          "#171717",
+          "#2b2b2b",
+          "#3a3a3a",
+          "#666666",
+          "#8f8f8d",
+          "#b9b9b6",
+          "#e7e6e1",
+          "#fdfdfb"
+        ]
+      },
+      "ink": {
+        "role": "primary",
+        "displayName": "Pen Ink",
+        "canonical": "#171717",
+        "tonalRamp": [
+          "#171717",
+          "#2b2b2b",
+          "#3a3a3a",
+          "#666666",
+          "#8f8f8d",
+          "#b9b9b6",
+          "#e7e6e1",
+          "#fdfdfb"
+        ]
+      },
+      "ink-soft": {
+        "role": "neutral",
+        "displayName": "Soft Ink",
+        "canonical": "#3a3a3a",
+        "tonalRamp": [
+          "#171717",
+          "#2b2b2b",
+          "#3a3a3a",
+          "#666666",
+          "#8f8f8d",
+          "#b9b9b6",
+          "#e7e6e1",
+          "#fdfdfb"
+        ]
+      },
+      "pencil": {
+        "role": "neutral",
+        "displayName": "Pencil",
+        "canonical": "#666666",
+        "tonalRamp": [
+          "#171717",
+          "#2b2b2b",
+          "#3a3a3a",
+          "#666666",
+          "#8f8f8d",
+          "#b9b9b6",
+          "#e7e6e1",
+          "#fdfdfb"
+        ]
+      },
+      "pencil-faint": {
+        "role": "neutral",
+        "displayName": "Faint Pencil",
+        "canonical": "#b9b9b6",
+        "tonalRamp": [
+          "#171717",
+          "#2b2b2b",
+          "#3a3a3a",
+          "#666666",
+          "#8f8f8d",
+          "#b9b9b6",
+          "#e7e6e1",
+          "#fdfdfb"
+        ]
+      },
+      "rule": {
+        "role": "neutral",
+        "displayName": "Hairline Rule",
+        "canonical": "#e7e6e1",
+        "tonalRamp": [
+          "#171717",
+          "#2b2b2b",
+          "#3a3a3a",
+          "#666666",
+          "#8f8f8d",
+          "#b9b9b6",
+          "#e7e6e1",
+          "#fdfdfb"
+        ]
+      },
+      "die-cut-white": {
+        "role": "neutral",
+        "displayName": "Die-cut White",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "#171717",
+          "#2b2b2b",
+          "#3a3a3a",
+          "#666666",
+          "#8f8f8d",
+          "#b9b9b6",
+          "#e7e6e1",
+          "#fdfdfb"
+        ]
+      },
+      "tape": {
+        "role": "neutral",
+        "displayName": "Tape",
+        "canonical": "rgba(226, 222, 208, 0.78)",
+        "tonalRamp": [
+          "#5a574e",
+          "#7a766a",
+          "#9a9586",
+          "#b8b3a3",
+          "#cfcabb",
+          "#e2ded0",
+          "#eeebe2",
+          "#f8f7f2"
+        ]
+      },
+      "tape-edge": {
+        "role": "neutral",
+        "displayName": "Tape Edge",
+        "canonical": "rgba(0, 0, 0, 0.07)",
+        "tonalRamp": [
+          "#171717",
+          "#2b2b2b",
+          "#3a3a3a",
+          "#666666",
+          "#8f8f8d",
+          "#b9b9b6",
+          "#e7e6e1",
+          "#fdfdfb"
+        ]
+      },
+      "danger": {
+        "role": "functional",
+        "displayName": "Correction Red",
+        "canonical": "#a3261b",
+        "tonalRamp": [
+          "#3d0e0a",
+          "#5e1610",
+          "#80201a",
+          "#a3261b",
+          "#c4493d",
+          "#dc7d73",
+          "#efbbb5",
+          "#fbeceb"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Handwritten chapter heading; a person's name at the head of a profile."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Right page title and section titles; also handwritten values in measurement fields."
+      },
+      "annotation": {
+        "displayName": "Annotation",
+        "purpose": "Croquis slot labels, add-cell label, look titles, empty-note titles, status words, demo tags, small monograms, saved note."
+      },
+      "title": {
+        "displayName": "Nav",
+        "purpose": "Site nav links; current link at 700."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Ledes and hints, capped at 40 to 56ch."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Buttons, tabs and text buttons."
+      },
+      "label-sm": {
+        "displayName": "Label small",
+        "purpose": "Field labels, unit toggle, piece select."
+      },
+      "caption": {
+        "displayName": "Caption",
+        "purpose": "Hints, counts, errors, privacy note, and the measurement caption under the croquis."
+      }
+    },
+    "shadows": [
+      {
+        "name": "binding-gutter",
+        "value": "inset 18px 0 22px -20px rgba(23, 23, 23, 0.18)",
+        "purpose": "Fold between the two pages; inset 0 18px 22px -20px when stacked on phone."
+      },
+      {
+        "name": "paste-shadow",
+        "value": "SVG rect fill rgba(23, 23, 23, 0.16), translate(1.5px, 3px), blur(2.5px)",
+        "purpose": "Under photos pasted onto the croquis only."
+      },
+      {
+        "name": "dock-lift",
+        "value": "0 10px 24px -10px rgba(23, 23, 23, 0.5)",
+        "purpose": "Phone dock only."
+      },
+      {
+        "name": "sheet-lift",
+        "value": "0 12px 28px -14px rgba(23, 23, 23, 0.4)",
+        "purpose": "Folder picker sheet and piece tag only."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "The single easing for every transition and animation."
+      },
+      {
+        "name": "state",
+        "value": "160ms",
+        "purpose": "Colour, underline and press transitions."
+      },
+      {
+        "name": "draw-underline",
+        "value": "320ms",
+        "purpose": "Hand-drawn tab underline drawing in."
+      },
+      {
+        "name": "draw-tick",
+        "value": "260ms",
+        "purpose": "Selection tick drawing in."
+      },
+      {
+        "name": "paste-on",
+        "value": "420ms",
+        "purpose": "Piece dropping onto the croquis from above, rotated 7deg and scaled 1.05."
+      },
+      {
+        "name": "reshape",
+        "value": "520ms",
+        "purpose": "Croquis paths easing to new measurements."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "1ms",
+        "purpose": "All animations and transitions collapse under prefers-reduced-motion."
+      },
+      {
+        "name": "like-pop",
+        "value": "320ms",
+        "purpose": "Heart scales to 1.25 and back when a look is liked."
+      },
+      {
+        "name": "sheet-in",
+        "value": "160ms",
+        "purpose": "Folder sheet fades in."
+      },
+      {
+        "name": "tag-swing",
+        "value": "280ms",
+        "purpose": "Piece tag swings in from -6deg beside the tapped piece."
+      },
+      {
+        "name": "tag-rise",
+        "value": "260ms",
+        "purpose": "On phones the piece tag rises 16px into a strip at the bottom edge."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "stack",
+        "value": "860px",
+        "purpose": "Spread stacks into one column, right page stops scrolling independently and the figure loses its min-height, archive becomes two columns, dock appears. Follow is hidden on look cards; the look detail stacks and the piece tag becomes a fixed bottom strip."
+      },
+      {
+        "name": "compact",
+        "value": "420px",
+        "purpose": "Primary add button shortens to \"Add\"."
+      },
+      {
+        "name": "tiny",
+        "value": "340px",
+        "purpose": "Dock drops its View link; the add button drops its icon."
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Ink Button",
+      "kind": "button",
+      "refersTo": "button-ink",
+      "description": "Primary action: Add a photo, Save look.",
+      "html": "<button class=\"ds-btn-ink\">Save look</button>",
+      "css": ".ds-btn-ink{font-family:var(--font-ui);display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 24px;border:0;border-radius:4px;background:var(--ink);color:var(--paper);font-size:.9375rem;font-weight:700;cursor:pointer;transition:background-color 160ms var(--ease-out),transform 160ms var(--ease-out)}.ds-btn-ink:hover{background:#000}.ds-btn-ink:active{transform:translateY(1px)}.ds-btn-ink:focus-visible{outline:2px solid var(--ink);outline-offset:3px}"
+    },
+    {
+      "name": "Line Button",
+      "kind": "button",
+      "refersTo": "button-line",
+      "description": "Secondary action such as Clear.",
+      "html": "<button class=\"ds-btn-line\">Clear</button>",
+      "css": ".ds-btn-line{font-family:var(--font-ui);display:inline-flex;align-items:center;min-height:44px;padding:0 24px;border:1.5px solid var(--ink);border-radius:4px;background:transparent;color:var(--ink);font-size:.9375rem;font-weight:700;cursor:pointer;transition:background-color 160ms var(--ease-out)}.ds-btn-line:hover{background:rgba(23,23,23,.05)}.ds-btn-line:focus-visible{outline:2px solid var(--ink);outline-offset:3px}"
+    },
+    {
+      "name": "Text Button",
+      "kind": "button",
+      "refersTo": "text-button",
+      "description": "Toggles like Edit pieces and Add your measurements.",
+      "html": "<button class=\"ds-text-btn\">Edit pieces</button>",
+      "css": ".ds-text-btn{font-family:var(--font-ui);padding:6px 2px;border:0;background:none;font-size:.9375rem;font-weight:600;color:var(--ink);text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:5px;text-decoration-color:var(--pencil-faint);cursor:pointer;transition:text-decoration-color 160ms var(--ease-out)}.ds-text-btn:hover,.ds-text-btn[aria-pressed=true]{text-decoration-color:var(--ink)}.ds-text-btn:focus-visible{outline:2px solid var(--ink);outline-offset:3px;border-radius:3px}"
+    },
+    {
+      "name": "Chapter Tabs",
+      "kind": "nav",
+      "refersTo": "tab",
+      "description": "Category tabs; the open one gets a hand-drawn ink underline.",
+      "html": "<div class=\"ds-tabs\"><button class=\"ds-tab\" aria-selected=\"true\">Tops <span class=\"ds-count\">4</span><svg class=\"ds-ul\" viewBox=\"0 0 100 8\" preserveAspectRatio=\"none\"><path d=\"M2 5 C 25 2, 50 7, 75 4 S 98 5, 98 4\"/></svg></button><button class=\"ds-tab\">Bottoms <span class=\"ds-count\">2</span></button></div>",
+      "css": ".ds-tabs{display:flex;gap:4px}.ds-tab{font-family:var(--font-ui);position:relative;display:inline-flex;align-items:baseline;gap:6px;padding:8px 12px 12px;border:0;background:none;font-size:.9375rem;font-weight:500;color:var(--pencil);cursor:pointer;transition:color 160ms var(--ease-out)}.ds-tab:hover{color:var(--ink)}.ds-tab[aria-selected=true]{color:var(--ink);font-weight:700}.ds-count{font-size:.8125rem;font-weight:500;color:var(--pencil);font-variant-numeric:tabular-nums}.ds-ul{position:absolute;left:8px;bottom:2px;width:calc(100% - 16px);height:8px;fill:none;stroke:var(--ink);stroke-width:2.2;stroke-linecap:round;vector-effect:non-scaling-stroke}.ds-tab:focus-visible{outline:2px solid var(--ink);outline-offset:3px;border-radius:3px}"
+    },
+    {
+      "name": "Archive Grid",
+      "kind": "card",
+      "refersTo": "archive-cell",
+      "description": "Uniform 4:5 cells; dashed add slot first; selection by ink outline and pen tick.",
+      "html": "<ul class=\"ds-archive\"><li><button class=\"ds-add\"><svg width=\"28\" height=\"28\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\"><path d=\"M12 5.5v13M5.5 12h13\"/></svg><span class=\"ds-hand\">add a top</span></button></li><li><button class=\"ds-cell\" aria-pressed=\"true\"><svg class=\"ds-tick\" viewBox=\"0 0 32 32\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M6 17.5c2.6 1.8 5 4.4 6.6 7.2C15.8 17 20.6 10.4 27 5.5\"/></svg></button></li><li><button class=\"ds-cell\"></button></li></ul>",
+      "css": ".ds-archive{list-style:none;display:grid;grid-template-columns:repeat(3,120px);gap:10px;padding:0;margin:0}.ds-add,.ds-cell{aspect-ratio:4/5;width:100%;padding:0;cursor:pointer}.ds-add{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;border:1.5px dashed var(--ink);background:transparent;color:var(--ink);transition:background-color 200ms var(--ease-out)}.ds-add:hover{background:rgba(23,23,23,.035)}.ds-hand{font-family:var(--font-hand);font-size:1.75rem;line-height:1}.ds-cell{position:relative;display:block;border:0;background:var(--rule)}.ds-cell[aria-pressed=true]{outline:2px solid var(--ink);outline-offset:3px}.ds-tick{position:absolute;right:-10px;top:-14px;width:44px;height:44px;color:var(--ink);filter:drop-shadow(0 0 1.5px var(--paper)) drop-shadow(0 0 1.5px var(--paper))}.ds-add:focus-visible,.ds-cell:focus-visible{outline:2px solid var(--ink);outline-offset:3px}"
+    },
+    {
+      "name": "Handwritten Field",
+      "kind": "input",
+      "refersTo": "field-input",
+      "description": "Measurement entry: underline only, value written in the hand face.",
+      "html": "<label class=\"ds-field\"><span class=\"ds-flabel\">Height</span><span class=\"ds-fin\"><input placeholder=\"168\"><span class=\"ds-unit\">cm</span></span></label>",
+      "css": ".ds-field{display:block;max-width:200px}.ds-flabel{font-family:var(--font-ui);font-size:.875rem;font-weight:600;color:var(--ink)}.ds-fin{display:flex;align-items:baseline;gap:6px;margin-top:4px;border-bottom:1.5px solid var(--ink)}.ds-fin:focus-within{border-bottom-width:2.5px;margin-bottom:-1px}.ds-fin input{flex:1;min-width:0;padding:6px 0;border:0;outline:none;background:transparent;font-family:var(--font-hand);font-size:1.875rem;line-height:1;color:var(--ink)}.ds-fin input::placeholder{color:var(--pencil-faint)}.ds-unit{font-family:var(--font-ui);font-size:.875rem;color:var(--pencil)}"
+    },
+    {
+      "name": "Pasted Piece",
+      "kind": "custom",
+      "description": "A photo pasted onto the croquis: die-cut white border, tilt, translucent tape, paste shadow. Croquis only.",
+      "html": "<svg class=\"ds-paste\" viewBox=\"0 0 160 180\" width=\"160\" height=\"180\"><g transform=\"rotate(2 80 95)\"><rect x=\"36\" y=\"35\" width=\"90\" height=\"120\" fill=\"rgba(23,23,23,.16)\" transform=\"translate(1.5 3)\" style=\"filter:blur(2.5px)\"/><rect x=\"35\" y=\"35\" width=\"90\" height=\"120\" fill=\"#fff\"/><rect x=\"40\" y=\"40\" width=\"80\" height=\"110\" fill=\"#b9b9b6\"/><rect class=\"ds-tape\" x=\"54\" y=\"26\" width=\"52\" height=\"18\" transform=\"rotate(-3.2 80 40)\"/></g><text x=\"80\" y=\"176\" text-anchor=\"middle\" class=\"ds-note\">top</text></svg>",
+      "css": ".ds-tape{fill:var(--tape);stroke:var(--tape-edge);stroke-width:1;mix-blend-mode:multiply}.ds-note{font-family:var(--font-hand);font-size:22px;fill:var(--ink)}"
+    },
+    {
+      "name": "Phone Dock",
+      "kind": "nav",
+      "refersTo": "dock",
+      "description": "Fixed ink bar on phone: count, View link, paper Save button.",
+      "html": "<div class=\"ds-dock\"><span class=\"ds-dc\">3 pieces on the figure</span><a class=\"ds-dl\" href=\"#\">View</a><button class=\"ds-dp\">Save look</button></div>",
+      "css": ".ds-dock{font-family:var(--font-ui);display:flex;align-items:center;gap:12px;max-width:360px;padding:8px 8px 8px 16px;background:var(--ink);color:var(--paper);border-radius:6px;box-shadow:0 10px 24px -10px rgba(23,23,23,.5)}.ds-dc{flex:1;font-size:.875rem;font-weight:500}.ds-dl{font-size:.875rem;font-weight:700;color:var(--paper);text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1.5px}.ds-dp{font-family:var(--font-ui);min-height:40px;padding:0 16px;border:0;border-radius:4px;background:var(--paper);color:var(--ink);font-size:.9375rem;font-weight:700;cursor:pointer}.ds-dp:focus-visible,.ds-dl:focus-visible{outline:2px solid var(--paper);outline-offset:3px}"
+    },
+    {
+      "name": "Figure Caption",
+      "kind": "custom",
+      "description": "Sans caption under the croquis when it is drawn to the user's measurements.",
+      "html": "<p class=\"ds-figcap\">Drawn to your measurements: 168 cm tall · bust 88 · waist 70 · hips 96</p>",
+      "css": ".ds-figcap{font-family:var(--font-ui);margin:8px 0 0;text-align:center;font-size:.8125rem;color:var(--pencil);font-variant-numeric:tabular-nums}"
+    },
+    {
+      "name": "Site Nav",
+      "kind": "nav",
+      "refersTo": "nav-link",
+      "description": "Wardrobe, Looks, Profile; current area in ink 700 with a 2px ink bar.",
+      "html": "<nav class=\"ds-nav\"><a class=\"ds-nl\" aria-current=\"page\" href=\"#\">Wardrobe</a><a class=\"ds-nl\" href=\"#\">Looks</a><a class=\"ds-nl\" href=\"#\">Profile</a></nav>",
+      "css": ".ds-nav{display:flex;align-items:baseline;gap:24px}.ds-nl{font-family:var(--font-ui);position:relative;padding:6px 0;font-size:1.125rem;font-weight:500;color:var(--pencil);text-decoration:none;transition:color 160ms var(--ease-out)}.ds-nl:hover{color:var(--ink)}.ds-nl[aria-current=page]{color:var(--ink);font-weight:700}.ds-nl[aria-current=page]::after{content:\"\";position:absolute;left:0;right:0;bottom:0;height:2px;background:var(--ink)}.ds-nl:focus-visible{outline:2px solid var(--ink);outline-offset:3px;border-radius:3px}"
+    },
+    {
+      "name": "Segmented Control",
+      "kind": "chip",
+      "refersTo": "segmented",
+      "description": "Ink-outlined option group; pressed option inverts to ink.",
+      "html": "<div class=\"ds-seg\" role=\"group\"><button class=\"ds-sb\" aria-pressed=\"true\">Everyone</button><button class=\"ds-sb\" aria-pressed=\"false\">Mine</button></div>",
+      "css": ".ds-seg{display:inline-flex;border:1.5px solid var(--ink);border-radius:4px;overflow:hidden}.ds-sb{font-family:var(--font-ui);padding:6px 16px;border:0;background:transparent;font-size:.875rem;font-weight:600;color:var(--ink);cursor:pointer;transition:background-color 160ms var(--ease-out)}.ds-sb+.ds-sb{border-left:1.5px solid var(--ink)}.ds-sb[aria-pressed=true]{background:var(--ink);color:var(--paper)}.ds-sb:focus-visible{outline:2px solid var(--ink);outline-offset:-4px}"
+    },
+    {
+      "name": "Look Card",
+      "kind": "card",
+      "refersTo": "look-frame",
+      "description": "A saved look as a framed sketchbook page with hand title, monogram byline and pen-heart like.",
+      "html": "<article class=\"ds-look\"><div class=\"ds-lp\"><span class=\"ds-ls\">published</span><svg viewBox=\"0 0 100 125\" width=\"100%\" height=\"100%\" fill=\"none\" stroke=\"#171717\" stroke-width=\"1.2\" stroke-linecap=\"round\"><ellipse cx=\"50\" cy=\"16\" rx=\"6\" ry=\"8\"/><path d=\"M50 24v8M38 34q12-4 24 0l-3 34h-18zM42 68l-3 50M58 68l3 50\"/></svg></div><h3 class=\"ds-lt\">Sunday errands</h3><p class=\"ds-by\"><span class=\"ds-mono\">JL</span><span style=\"min-width:0\"><b class=\"ds-ln\">June Lee</b><span class=\"ds-lm\">@junelee · 2h</span></span></p><button class=\"ds-like\" aria-pressed=\"true\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"currentColor\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linejoin=\"round\"><path d=\"M12 19.5s-7-4.3-7-9.4C5 7.5 6.9 5.6 9.2 5.6c1.3 0 2.2.6 2.8 1.6.6-1 1.5-1.6 2.8-1.6 2.3 0 4.2 1.9 4.2 4.5 0 5.1-7 9.4-7 9.4z\"/></svg><span class=\"ds-lc\">24</span></button></article>",
+      "css": ".ds-look{display:flex;flex-direction:column;gap:12px;width:230px}.ds-lp{position:relative;aspect-ratio:4/5;border:1px solid var(--rule);background:var(--paper);padding:12px 8px 8px}.ds-ls{position:absolute;top:8px;left:8px;font-family:var(--font-hand);font-size:1.125rem;line-height:1;color:var(--pencil)}.ds-lt{margin:0;font-family:var(--font-hand);font-weight:400;font-size:1.75rem;line-height:1}.ds-by{display:flex;align-items:center;gap:8px;margin:0;font-family:var(--font-ui);line-height:1.3}.ds-mono{display:inline-grid;place-items:center;width:34px;height:34px;border:1.5px solid var(--ink);font-family:var(--font-hand);font-size:1.125rem}.ds-ln,.ds-lm{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.ds-ln{font-size:.9375rem}.ds-lm{font-size:.8125rem;color:var(--pencil)}.ds-like{font-family:var(--font-ui);display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 2px;border:0;background:none;color:var(--ink);cursor:pointer}.ds-like:active svg{transform:scale(.85)}.ds-lc{font-size:.875rem;font-weight:600;font-variant-numeric:tabular-nums}.ds-like:focus-visible{outline:2px solid var(--ink);outline-offset:3px}"
+    },
+    {
+      "name": "Monogram Stamp",
+      "kind": "custom",
+      "refersTo": "monogram-lg",
+      "description": "Square ink stamp with initials in the hand face; stands in for avatars.",
+      "html": "<span class=\"ds-mg\">JL</span>",
+      "css": ".ds-mg{display:inline-grid;place-items:center;width:88px;height:88px;border:1.5px solid var(--ink);border-radius:0;background:var(--paper);color:var(--ink);font-family:var(--font-hand);font-size:2.25rem}"
+    },
+    {
+      "name": "Empty Note",
+      "kind": "custom",
+      "description": "Dashed faint-pencil box with a handwritten title, for empty feeds and profiles.",
+      "html": "<div class=\"ds-empty\"><p class=\"ds-et\">No looks yet</p><p class=\"ds-ec\">Dress the figure and save a look to see it here.</p></div>",
+      "css": ".ds-empty{display:flex;flex-direction:column;gap:8px;padding:32px;border:1.5px dashed var(--pencil-faint);color:var(--ink-soft);font-family:var(--font-ui);}.ds-empty p{margin:0}.ds-et{font-family:var(--font-hand);font-size:2.25rem;line-height:1;color:var(--ink)}"
+    },
+    {
+      "name": "Occasion Filter",
+      "kind": "chip",
+      "refersTo": "occasion",
+      "description": "Outlined occasion buttons; pressed fills ink. Feed filter, save-form tagging, profile folder tabs.",
+      "html": "<div class=\"ds-occ\"><button class=\"ds-oc\" aria-pressed=\"true\">All occasions</button><button class=\"ds-oc\" aria-pressed=\"false\">Work</button><button class=\"ds-oc\" aria-pressed=\"false\">Date night</button></div>",
+      "css": ".ds-occ{display:flex;flex-wrap:wrap;gap:8px}.ds-oc{font-family:var(--font-ui);min-height:34px;padding:6px 12px;border:1.5px solid var(--rule);border-radius:4px;background:transparent;font-size:.875rem;font-weight:600;color:var(--ink-soft);cursor:pointer;transition:border-color 160ms var(--ease-out),background-color 160ms var(--ease-out),color 160ms var(--ease-out)}.ds-oc:hover{border-color:var(--ink);color:var(--ink)}.ds-oc[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--paper)}.ds-oc:focus-visible{outline:2px solid var(--ink);outline-offset:3px}"
+    },
+    {
+      "name": "Follow Button",
+      "kind": "button",
+      "refersTo": "button-line",
+      "description": "Line button \"Follow\" that becomes an ink \"Following\" when pressed.",
+      "html": "<button class=\"ds-follow\" aria-pressed=\"false\">Follow</button> <button class=\"ds-follow\" aria-pressed=\"true\">Following</button>",
+      "css": ".ds-follow{font-family:var(--font-ui);min-height:32px;padding:0 12px;border:1.5px solid var(--ink);border-radius:4px;background:transparent;color:var(--ink);font-size:.8125rem;font-weight:700;cursor:pointer;transition:background-color 160ms var(--ease-out),color 160ms var(--ease-out)}.ds-follow:hover{background:rgba(23,23,23,.05)}.ds-follow[aria-pressed=true]{background:var(--ink);color:var(--paper)}.ds-follow:focus-visible{outline:2px solid var(--ink);outline-offset:3px}"
+    },
+    {
+      "name": "Folder Picker",
+      "kind": "custom",
+      "refersTo": "folder-sheet",
+      "description": "Bookmark Save/Saved opening a paper sheet of checkbox folders.",
+      "html": "<div class=\"ds-fp\"><div class=\"ds-fs\"><p class=\"ds-fst\">Save to</p><label class=\"ds-fo\"><input type=\"checkbox\" checked> Work week <span class=\"ds-fc\">6</span></label><label class=\"ds-fo\"><input type=\"checkbox\"> Summer <span class=\"ds-fc\">2</span></label><div class=\"ds-fn\"><input placeholder=\"New folder\"></div></div><button class=\"ds-sv\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"currentColor\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linejoin=\"round\"><path d=\"M7 4.5h10v15l-5-3.6-5 3.6z\"/></svg>Saved</button></div>",
+      "css": ".ds-fp{display:flex;flex-direction:column;align-items:flex-start;gap:8px}.ds-fs{width:260px;padding:12px 16px 16px;background:var(--paper);border:1.5px solid var(--ink);border-radius:4px;box-shadow:0 12px 28px -14px rgba(23,23,23,.4);font-family:var(--font-ui);}.ds-fst{margin:0;font-family:var(--font-hand);font-size:1.75rem;line-height:1}.ds-fo{display:flex;align-items:center;gap:8px;padding:6px 0;font-size:.9375rem;cursor:pointer}.ds-fo input{width:16px;height:16px;accent-color:var(--ink)}.ds-fc{margin-left:auto;font-size:.8125rem;color:var(--pencil);font-variant-numeric:tabular-nums}.ds-fn{margin-top:8px;border-bottom:1.5px solid var(--ink)}.ds-fn input{width:100%;padding:6px 0;border:0;outline:none;background:transparent;font:inherit;font-size:.9375rem}.ds-fn input::placeholder{color:var(--pencil)}.ds-sv{font-family:var(--font-ui);display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 2px;border:0;background:none;font-size:.875rem;font-weight:600;color:var(--ink);cursor:pointer}.ds-sv:focus-visible{outline:2px solid var(--ink);outline-offset:3px}"
+    },
+    {
+      "name": "Swing Tag",
+      "kind": "custom",
+      "refersTo": "swing-tag",
+      "description": "Paper tag that swings in beside a tapped piece on the look detail figure, giving its source in the owner's words.",
+      "html": "<div class=\"ds-stage\"><div class=\"ds-piece\"></div><div class=\"ds-pt\" role=\"status\"><span class=\"ds-sh\"></span><p class=\"ds-sn\">chore jacket</p><p class=\"ds-sf\">Secondhand, Lisbon flea market</p></div></div>",
+      "css": ".ds-stage{position:relative;display:flex;align-items:center;gap:12px;font-family:var(--font-ui);}.ds-piece{width:80px;height:100px;background:var(--rule);outline:1.5px dashed var(--ink);outline-offset:6px}.ds-pt{position:relative;width:220px;padding:12px 16px 12px 36px;background:var(--paper);border:1.5px solid var(--ink);clip-path:polygon(20px 0,100% 0,100% 100%,20px 100%,0 50%);box-shadow:0 12px 28px -14px rgba(23,23,23,.4);transform-origin:0 50%;animation:ds-swing 280ms cubic-bezier(.16,1,.3,1) both}.ds-pt::before{content:\"\";position:absolute;inset:-1.5px auto -1.5px 0;width:21px;background:linear-gradient(to bottom right,transparent calc(50% - 1px),var(--ink) calc(50% - 1px),var(--ink) calc(50% + .5px),transparent calc(50% + .5px)) top/100% 50% no-repeat,linear-gradient(to top right,transparent calc(50% - 1px),var(--ink) calc(50% - 1px),var(--ink) calc(50% + .5px),transparent calc(50% + .5px)) bottom/100% 50% no-repeat}.ds-sh{position:absolute;left:14px;top:50%;width:9px;height:9px;border:1.5px solid var(--ink);border-radius:50%;translate:0 -50%}.ds-pt p{margin:0}.ds-sn{font-family:var(--font-hand);font-size:1.75rem;line-height:1}.ds-sf{margin-top:4px!important;font-weight:600}@keyframes ds-swing{from{opacity:0;rotate:-6deg}}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Designer's Sketchbook",
+    "overview": "**Creative North Star: \"The Designer's Sketchbook\"**\n\nThe wardrobe is the user's own fashion sketchbook. The page is warm white paper, everything structural is drawn in near-black pen ink, and secondary text sits back in pencil grey. Building an outfit is dressing a faceless pen-line croquis by pasting the user's own photos onto it: each pasted piece gets a white die-cut border, a slight tilt and a strip of translucent tape. Handwritten annotations in Nanum Pen Script name the figure's slots with bowed leader lines, and switch from pencil to ink when a slot is filled.\n\nThe app has three areas, Wardrobe, Looks and Profile, joined by a plain sans nav. Saved looks are kept as small sketchbook pages: a hairline-framed 4:5 sheet holding a static croquis dressed in the look. People are represented by square ink monogram stamps, never by face photos.\n\nThe collection itself is the opposite discipline: an archive grid. Every piece sits in an identical 4:5 cell, the photo fills it edge to edge, gutters are tight and even, and nothing tilts, tapes or casts a shadow. Collage material is reserved for the croquis; the grid is the filing cabinet.\n\nThere is no brand hue. Colour on screen comes only from the clothes (the user's photos, or the demo garments); the interface is paper, ink and pencil, plus one functional red for errors and deletion. The rejected direction is a 3D-avatar dress-up screen: realistic person, pastel gradient sky, grey rounded item tiles with captions, a blue Save pill.",
+    "keyCharacteristics": [
+      "White paper, pen ink, pencil grey; no hue except the user's photos.",
+      "Two hands: Hanken Grotesk for the interface, Nanum Pen Script for anything a designer would write on the page.",
+      "An archive grid of uniform 4:5 cells with no ornament.",
+      "Collage (die-cut border, tilt, tape, soft paste shadow) only on the croquis.",
+      "Selection shown by marks (pen tick, ink outline, ink underline), never by colour.",
+      "Pen-stroke icons and hand-drawn strokes that draw themselves in.",
+      "Saved looks as framed sketchbook pages; people as monogram stamps, never faces.",
+      "Where a piece is from is the owner's own words (a shop, secondhand, a gift), never a shop link, price or buy button.",
+      "The demo community (made-up people and looks drawn from recoloured sample garments) is labelled as demo data in the UI."
+    ],
+    "rules": [
+      {
+        "name": "The Photos Are the Colour Rule",
+        "body": "The interface carries no hue. Any colour on screen other than Correction Red must come from a garment: a user's photo, or a labelled demo garment.",
+        "section": "colors"
+      },
+      {
+        "name": "The Mark, Not Hue, Rule",
+        "body": "Selection and state are shown with pen marks: a drawn tick, a 2px ink outline, a hand-drawn underline, a fill switching from pencil to ink. Never by tinting.",
+        "section": "colors"
+      },
+      {
+        "name": "The Two Hands Rule",
+        "body": "Sans speaks for the app (controls, labels, instructions); handwriting is what a designer would write on the page (names, annotations, entries). Never set controls or instructions in the hand face, and never set a chapter name in the sans.",
+        "section": "typography"
+      },
+      {
+        "name": "The Collage Belongs to the Figure Rule",
+        "body": "Tilt, tape, die-cut borders and paste shadows appear only on pieces pasted onto the croquis. The archive grid stays square, flat and untaped.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** keep the interface to paper, ink and pencil; let the user's photos supply every colour.",
+      "**Do** put every collection piece in an identical 4:5 cell, edge to edge, square, untilted, with tight even gutters (10px, 8px on phone).",
+      "**Do** reserve tilt, tape, die-cut white borders and paste shadows for pieces pasted onto the croquis.",
+      "**Do** show selection with pen marks: the drawn tick, the 2px ink outline, the hand-drawn underline, pencil turning to ink.",
+      "**Do** use Nanum Pen Script for what a designer would write on the page and Hanken Grotesk for every control and instruction.",
+      "**Do** draw icons as single pen strokes (1.75 on a 24 grid, round caps) in currentColor.",
+      "**Do** make the primary action a solid ink button with 4px corners.",
+      "**Do** represent people with square ink monogram stamps in the hand face.",
+      "**Do** label made-up people, looks and garments as demo data wherever they appear.",
+      "**Do** reveal a piece's source by tapping it on the figure: an outlined paper swing tag, point toward the piece, with the source in the owner's words."
+    ],
+    "donts": [
+      "**Don't** introduce a brand hue, gradient or tinted surface; Correction Red is for errors and deletion only.",
+      "**Don't** build a 3D or realistic avatar, a pastel gradient sky, grey rounded item tiles with captions, or a coloured Save pill.",
+      "**Don't** tilt, tape, round, caption or shadow cells in the archive grid.",
+      "**Don't** give the croquis a face or realistic anatomy; it stays an abstract pen sketch even when drawn to measurements.",
+      "**Don't** set buttons, tabs or instructions in the handwriting face.",
+      "**Don't** use face photos or round avatars for people.",
+      "**Don't** add shop links, prices or buy buttons to a piece's source, or fill a swing tag with colour."
+    ]
+  }
+}

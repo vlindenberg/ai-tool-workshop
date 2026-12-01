@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="28 40 344 430" width="688" height="860">
+  <!-- Sample piece drawn by hand in SVG for this project (no source photo). -->
+  <rect width="400" height="500" fill="#EEEDE8"/>
+  <defs>
+    <filter id="lift" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="6" stdDeviation="7" flood-color="#2b2a26" flood-opacity="0.18"/>
+    </filter>
+  </defs>
+  <defs>
+    <pattern id="stripe" width="400" height="18" patternUnits="userSpaceOnUse">
+      <rect width="400" height="18" fill="#F1ECE0"/>
+      <rect y="11" width="400" height="5" fill="#26385E"/>
+    </pattern>
+    <clipPath id="body"><path d="M150 78 L112 92 L62 150 L44 330 L80 336 L104 196 L110 420 Q200 432 290 420 L296 196 L320 336 L356 330 L338 150 L288 92 L250 78 Q200 114 150 78 Z"/></clipPath>
+  </defs>
+  <g filter="url(#lift)">
+    <path d="M150 78 L112 92 L62 150 L44 330 L80 336 L104 196 L110 420 Q200 432 290 420 L296 196 L320 336 L356 330 L338 150 L288 92 L250 78 Q200 114 150 78 Z" fill="url(#stripe)"/>
+  </g>
+  <g clip-path="url(#body)" fill="none" stroke="#1d1b17" stroke-opacity="0.09" stroke-width="10" stroke-linecap="round">
+    <path d="M150 200 Q170 300 160 410"/><path d="M262 190 Q244 300 252 412"/><path d="M84 180 Q78 250 64 320"/><path d="M316 180 Q322 250 336 320"/>
+  </g>
+  <path d="M150 78 Q200 114 250 78" fill="none" stroke="#26385E" stroke-width="7" stroke-linecap="round"/>
+  <path d="M44 330 L80 336 M320 336 L356 330" stroke="#26385E" stroke-width="10" stroke-linecap="round"/>
+  <path d="M110 414 Q200 426 290 414" fill="none" stroke="#26385E" stroke-opacity="0.55" stroke-width="2" stroke-dasharray="4 4"/>
+</svg>

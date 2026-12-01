@@ -1,0 +1,35 @@
+{
+ "note": "Sample pieces drawn by hand in SVG for this project, to show new users how the wardrobe works.",
+ "items": [
+  {
+   "file": "/samples/top-stripe.svg",
+   "category": "tops",
+   "label": "striped long-sleeve top"
+  },
+  {
+   "file": "/samples/bottoms-jeans.svg",
+   "category": "bottoms",
+   "label": "wide-leg jeans"
+  },
+  {
+   "file": "/samples/dress-slip.svg",
+   "category": "dresses",
+   "label": "green slip dress"
+  },
+  {
+   "file": "/samples/outerwear-chore.svg",
+   "category": "outerwear",
+   "label": "camel chore jacket"
+  },
+  {
+   "file": "/samples/shoes-sneakers.svg",
+   "category": "shoes",
+   "label": "white sneakers"
+  },
+  {
+   "file": "/samples/accessory-bag.svg",
+   "category": "accessories",
+   "label": "tan shoulder bag"
+  }
+ ]
+}

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="24 41 352 440" width="704" height="880">
+  <!-- Sample piece drawn by hand in SVG for this project (no source photo). -->
+  <rect width="400" height="500" fill="#EEEDE8"/>
+  <defs>
+    <filter id="lift" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="6" stdDeviation="7" flood-color="#2b2a26" flood-opacity="0.18"/>
+    </filter>
+  </defs>
+  <g filter="url(#lift)">
+    <path d="M160 130 Q150 152 156 182 L98 452 Q200 474 302 452 L244 182 Q250 152 240 130 Q220 142 200 142 Q180 142 160 130 Z" fill="#2F4A3A"/>
+  </g>
+  <path d="M164 132 L172 52 M236 132 L228 52" stroke="#2F4A3A" stroke-width="4" stroke-linecap="round"/>
+  <path d="M160 130 Q180 142 200 142 Q220 142 240 130" fill="none" stroke="#24392c" stroke-width="5"/>
+  <path d="M156 182 Q200 192 244 182" fill="none" stroke="#24392c" stroke-width="2"/>
+  <g fill="none" stroke="#a9c2b0" stroke-opacity="0.2" stroke-width="8" stroke-linecap="round"><path d="M176 210 Q160 330 140 440"/><path d="M212 200 Q218 330 214 452"/><path d="M234 214 Q256 330 272 444"/></g>
+  <g fill="none" stroke="#0f1a13" stroke-opacity="0.2" stroke-width="5" stroke-linecap="round"><path d="M192 214 Q186 330 176 452"/><path d="M226 220 Q238 330 248 450"/></g>
+</svg>
