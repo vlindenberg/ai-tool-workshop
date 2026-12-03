@@ -1,4 +1,5 @@
 import { Link, createFileRoute } from '@tanstack/react-router'
+import { usePostHog } from '@posthog/react'
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import { DemoCard } from '../components/DemoCard'
@@ -20,6 +21,7 @@ export const Route = createFileRoute('/profile')({
 })
 
 function ProfilePage() {
+  const posthog = usePostHog()
   const ctx = useLooks()
   const { pieces, outfits, setOutfits, pieceUrls, profile, setProfile, body, loaded, folders } = ctx
   const [tab, setTab] = useState<string>('all')
@@ -57,6 +59,7 @@ function ProfilePage() {
     setHandleError(null)
     try {
       await saveProfile(next)
+      posthog.capture('profile_saved', { has_bio: Boolean(next.bio) })
       setProfile({ ...profile, ...next })
       setEditing(false)
       setError(null)
@@ -69,12 +72,18 @@ function ProfilePage() {
 
   const setPublished = async (o: Outfit, publish: boolean) => {
     const next = await setOutfitPublished(o, publish)
+    posthog.capture('look_publication_changed', {
+      published: publish,
+      piece_count: Object.keys(o.slots).length,
+      has_occasion: Boolean(o.occasion),
+    })
     setOutfits((list) => list.map((x) => (x.id === o.id ? next : x)))
     ctx.syncOwn(next)
   }
 
   const remove = async (o: Outfit) => {
     await deleteOutfit(o.id)
+    posthog.capture('look_deleted', { piece_count: Object.keys(o.slots).length })
     setOutfits((list) => list.filter((x) => x.id !== o.id))
     ctx.forgetLook(o.id)
   }

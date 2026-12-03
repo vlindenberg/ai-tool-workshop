@@ -1,3 +1,4 @@
+import { usePostHog } from '@posthog/react'
 import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { supabase } from '../lib/supabase'
@@ -6,6 +7,7 @@ type Mode = 'sign-in' | 'sign-up'
 
 /** The cover of the sketchbook: sign in, or make an account. */
 export function SignIn() {
+  const posthog = usePostHog()
   const [mode, setMode] = useState<Mode>('sign-in')
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
@@ -31,6 +33,7 @@ export function SignIn() {
       if (mode === 'sign-in') {
         const { error: err } = await supabase.auth.signInWithPassword({ email: mail, password })
         if (err) setError(err.message === 'Invalid login credentials' ? 'That email and password don’t match an account.' : err.message)
+        else posthog.capture('account_signed_in', { authentication_method: 'email_password' })
       } else {
         const { data, error: err } = await supabase.auth.signUp({
           email: mail,
@@ -38,7 +41,13 @@ export function SignIn() {
           options: { data: { name: name.trim() }, emailRedirectTo: window.location.origin },
         })
         if (err) setError(err.message)
-        else if (!data.session) setSentTo(mail)
+        else {
+          posthog.capture('account_signed_up', {
+            confirmation_required: !data.session,
+            authentication_method: 'email_password',
+          })
+          if (!data.session) setSentTo(mail)
+        }
       }
     } catch {
       setError('Couldn’t reach the server. Check your connection and try again.')

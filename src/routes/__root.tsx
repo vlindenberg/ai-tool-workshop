@@ -1,10 +1,35 @@
 import { HeadContent, Link, Scripts, createRootRoute } from '@tanstack/react-router'
+import { PostHogProvider } from '@posthog/react'
 import { Fragment } from 'react'
 import { SignIn } from '../components/SignIn'
 import { SiteNav } from '../components/SiteNav'
 import { AuthProvider, useAuth } from '../lib/auth'
 
 import appCss from '../styles.css?url'
+
+const rawPostHogToken = import.meta.env.VITE_PUBLIC_POSTHOG_PROJECT_TOKEN
+const posthogToken =
+  typeof rawPostHogToken === 'string' && rawPostHogToken.trim()
+    ? rawPostHogToken.trim()
+    : undefined
+const rawPostHogHost = import.meta.env.VITE_PUBLIC_POSTHOG_HOST
+const posthogHost =
+  typeof rawPostHogHost === 'string' && rawPostHogHost.trim()
+    ? rawPostHogHost.trim()
+    : undefined
+
+if (typeof window !== 'undefined' && import.meta.env.DEV) {
+  if (!posthogToken) {
+    console.error(
+      'VITE_PUBLIC_POSTHOG_PROJECT_TOKEN variable required by PostHog is missing or un-configured, this causes events to be silently missed. This error stops appearing once VITE_PUBLIC_POSTHOG_PROJECT_TOKEN is configured',
+    )
+  }
+  if (!posthogHost) {
+    console.error(
+      'VITE_PUBLIC_POSTHOG_HOST variable required by PostHog is missing or un-configured, this causes events to be silently missed. This error stops appearing once VITE_PUBLIC_POSTHOG_HOST is configured',
+    )
+  }
+}
 
 export const Route = createRootRoute({
   head: () => ({
@@ -42,15 +67,39 @@ function NotFound() {
 }
 
 function RootDocument({ children }: { children: React.ReactNode }) {
+  const app = (
+    <AuthProvider>
+      <AuthGate>{children}</AuthGate>
+    </AuthProvider>
+  )
+
   return (
     <html lang="en">
       <head>
         <HeadContent />
       </head>
       <body>
-        <AuthProvider>
-          <AuthGate>{children}</AuthGate>
-        </AuthProvider>
+        {posthogToken && posthogHost ? (
+          <PostHogProvider
+            apiKey={posthogToken}
+            options={{
+              api_host: posthogHost,
+              ui_host: posthogHost?.replace('.i.posthog.com', '.posthog.com'),
+              capture_exceptions: true,
+              debug: import.meta.env.DEV,
+              logs: {
+                serviceName: 'my-wardrobe-web',
+                environment: import.meta.env.MODE,
+              },
+              tracing_headers:
+                typeof window !== 'undefined' ? [window.location.hostname] : [],
+            }}
+          >
+            {app}
+          </PostHogProvider>
+        ) : (
+          app
+        )}
         <Scripts />
       </body>
     </html>

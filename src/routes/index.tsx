@@ -1,4 +1,5 @@
 import { Link, createFileRoute } from '@tanstack/react-router'
+import { usePostHog } from '@posthog/react'
 import { useCallback, useEffect, useId, useRef, useState } from 'react'
 import type { KeyboardEvent } from 'react'
 import { Croquis, useTurn } from '../components/Croquis'
@@ -35,6 +36,7 @@ import type { CategoryId, Dressing, Piece, SlotId } from '../lib/wardrobe'
 export const Route = createFileRoute('/')({ component: WardrobePage })
 
 function WardrobePage() {
+  const posthog = usePostHog()
   const [pieces, setPieces] = useState<Piece[]>([])
   const [loaded, setLoaded] = useState(false)
   const [storageError, setStorageError] = useState(false)
@@ -164,6 +166,17 @@ function WardrobePage() {
           setPending((n) => n - 1)
         }
       }
+      const addedCount = list.length - failed
+      if (addedCount > 0) {
+        posthog.capture('wardrobe_photos_added', {
+          category: open,
+          added_count: addedCount,
+        })
+        posthog.logger.info('wardrobe photos added', {
+          category: open,
+          added_count: addedCount,
+        })
+      }
       if (failed > 0) {
         setUploadError(
           failed === list.length && list.length === 1
@@ -172,7 +185,7 @@ function WardrobePage() {
         )
       }
     },
-    [open],
+    [open, posthog],
   )
 
   const toggleOnFigure = (piece: Piece) => {
@@ -303,6 +316,18 @@ function WardrobePage() {
       setOccasion(null)
       setNewFolderName('')
       setFolderId('')
+      posthog.capture('look_saved', {
+        published: publish,
+        piece_count: dressedCount,
+        has_occasion: Boolean(occasion),
+        saved_to_folder: Boolean(folderId),
+      })
+      posthog.logger.info('look saved', {
+        published: publish,
+        piece_count: dressedCount,
+        has_occasion: Boolean(occasion),
+        saved_to_folder: Boolean(folderId),
+      })
       setJustPublished(publish)
       setSavedNote(publish ? 'published to Looks' : n === 1 ? 'saved: your first look' : `saved: ${n} looks so far`)
     } catch (err) {
@@ -332,6 +357,7 @@ function WardrobePage() {
       const added = await loadSamples(manifest)
       setPieces((ps) => [...ps.filter((p) => !p.sample), ...added])
       setOpen('tops')
+      posthog.capture('sample_wardrobe_loaded', { piece_count: added.length })
     } catch {
       setUploadError("The sample pieces couldn't be loaded. Try again in a moment.")
     } finally {
@@ -614,7 +640,9 @@ function WardrobePage() {
             }}
             onSave={(m) => {
               setBody(m)
-              saveMeasurements(m, unit).catch(() => setStorageError(true))
+              saveMeasurements(m, unit)
+                .then(() => posthog.capture('measurements_saved', { has_measurements: Boolean(m), unit }))
+                .catch(() => setStorageError(true))
             }}
             onClose={() => setMeasuring(false)}
           />

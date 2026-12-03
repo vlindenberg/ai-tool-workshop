@@ -1,3 +1,4 @@
+import { usePostHog } from '@posthog/react'
 import { useEffect, useState } from 'react'
 import { STANDARD, loadMeasurements } from './body'
 import type { Measurements } from './body'
@@ -17,6 +18,7 @@ const isDemoPerson = (key: string) => !!personByHandle(key)
 
 /** Everything the Looks and Profile pages read: your looks and pieces, everyone's published looks, the demo garments, likes. */
 export function useLooks() {
+  const posthog = usePostHog()
   const [pieces, setPieces] = useState<Piece[]>([])
   const [outfits, setOutfits] = useState<Outfit[]>([])
   const [published, setPublished] = useState<PublishedLook[]>([])
@@ -88,11 +90,14 @@ export function useLooks() {
       })
       setLikeCounts((prev) => (prev.has(id) ? new Map(prev).set(id, Math.max(0, (prev.get(id) ?? 0) + (yes ? 1 : -1))) : prev))
     }
+    const lookSource = isDemoLook(id) ? 'demo' : 'member'
     flip(on)
-    setLike(id, isDemoLook(id), on).catch((err) => {
-      console.error(err)
-      flip(!on)
-    })
+    setLike(id, lookSource === 'demo', on)
+      .then(() => posthog.capture('look_reaction_changed', { liked: on, look_source: lookSource }))
+      .catch((err) => {
+        console.error(err)
+        flip(!on)
+      })
   }
 
   /** Follow a real person by profile id, or a demo person by handle. */
@@ -105,31 +110,40 @@ export function useLooks() {
         else next.delete(key)
         return next
       })
+    const personSource = isDemoPerson(key) ? 'demo' : 'member'
     flip(on)
-    setFollow(key, isDemoPerson(key), on).catch((err) => {
-      console.error(err)
-      flip(!on)
-    })
+    setFollow(key, personSource === 'demo', on)
+      .then(() => posthog.capture('follow_status_changed', { following: on, person_source: personSource }))
+      .catch((err) => {
+        console.error(err)
+        flip(!on)
+      })
   }
 
   const toggleFolder = (folderId: string, lookId: string) => {
     const on = !folders.find((f) => f.id === folderId)?.lookIds.includes(lookId)
+    const lookSource = isDemoLook(lookId) ? 'demo' : 'member'
     setFolders((prev) => toggleInFolder(prev, folderId, lookId))
-    setInFolder(folderId, lookId, isDemoLook(lookId), on).catch((err) => {
-      console.error(err)
-      setFolders((prev) => toggleInFolder(prev, folderId, lookId))
-    })
+    setInFolder(folderId, lookId, lookSource === 'demo', on)
+      .then(() => posthog.capture('folder_membership_changed', { added: on, look_source: lookSource }))
+      .catch((err) => {
+        console.error(err)
+        setFolders((prev) => toggleInFolder(prev, folderId, lookId))
+      })
   }
   const createFolder = async (name: string, lookId?: string): Promise<Folder> => {
     const f = await createFolderRow(name)
     if (lookId) await setInFolder(f.id, lookId, isDemoLook(lookId), true)
     const made = { ...f, lookIds: lookId ? [lookId] : [] }
     setFolders((prev) => [...prev, made])
+    posthog.capture('folder_created', { contains_look: Boolean(lookId) })
     return made
   }
   const deleteFolder = (folderId: string) => {
     setFolders((prev) => prev.filter((f) => f.id !== folderId))
-    deleteFolderRow(folderId).catch(console.error)
+    deleteFolderRow(folderId)
+      .then(() => posthog.capture('folder_deleted'))
+      .catch(console.error)
   }
   /** Take a deleted look out of every folder (the database already did). */
   const forgetLook = (lookId: string) => {
