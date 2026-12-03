@@ -135,7 +135,7 @@ export function MeasurementsPanel({ id, value, unit, onUnit, onSave, onClose }: 
           Cancel
         </button>
       </div>
-      <p className="measure-privacy">Saved only in this browser. Nothing is sent anywhere.</p>
+      <p className="measure-privacy">Saved to your account. Only you can see them.</p>
     </form>
   )
 }

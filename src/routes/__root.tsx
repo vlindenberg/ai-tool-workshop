@@ -1,5 +1,8 @@
 import { HeadContent, Link, Scripts, createRootRoute } from '@tanstack/react-router'
+import { Fragment } from 'react'
+import { SignIn } from '../components/SignIn'
 import { SiteNav } from '../components/SiteNav'
+import { AuthProvider, useAuth } from '../lib/auth'
 
 import appCss from '../styles.css?url'
 
@@ -45,9 +48,20 @@ function RootDocument({ children }: { children: React.ReactNode }) {
         <HeadContent />
       </head>
       <body>
-        {children}
+        <AuthProvider>
+          <AuthGate>{children}</AuthGate>
+        </AuthProvider>
         <Scripts />
       </body>
     </html>
   )
+}
+
+/** Everything is behind sign-in. Until the browser has checked for a session, show a quiet placeholder. */
+function AuthGate({ children }: { children: React.ReactNode }) {
+  const { session, ready } = useAuth()
+  if (!ready) return <p className="hand auth-opening">Opening your sketchbook…</p>
+  if (!session) return <SignIn />
+  // Re-mount the pages when the account changes so nothing from one person shows for another.
+  return <Fragment key={session.user.id}>{children}</Fragment>
 }

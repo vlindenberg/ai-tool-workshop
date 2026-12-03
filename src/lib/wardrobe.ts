@@ -1,5 +1,7 @@
-// Wardrobe data: categories, outfit slots, and browser storage (IndexedDB).
-// Pieces stay on this device until accounts are decided (see PRODUCT.md).
+// Wardrobe data: categories, outfit slots, and your pieces and looks in Supabase.
+
+import type { Database } from './database.types'
+import { PHOTO_BUCKET, signedPhotoUrls, supabase, userId } from './supabase'
 
 export type CategoryId =
   | 'tops'
@@ -43,9 +45,10 @@ export const SLOT_LABELS: Record<SlotId, string> = {
 export type Piece = {
   id: string
   category: CategoryId
-  image: Blob
+  /** Where the photo is in Supabase Storage: "<owner id>/<piece id>.jpg". */
+  imagePath: string
   createdAt: number
-  /** Sample pieces come from the local sample wardrobe and can be removed in one go. */
+  /** Sample pieces come from the drawn sample wardrobe and can be removed in one go. */
   sample?: boolean
   label?: string
   /** Where it's from, in the owner's words: a shop, secondhand, a gift. */
@@ -57,7 +60,7 @@ export type Outfit = {
   slots: Partial<Record<SlotId, string>>
   createdAt: number
   name?: string
-  /** Published looks appear in the Looks feed (on this device until accounts exist). */
+  /** Published looks appear in everyone's Looks feed. */
   published?: boolean
   publishedAt?: number
   occasion?: string
@@ -81,59 +84,141 @@ export function dress(current: Dressing, slot: SlotId, pieceId: string): Dressin
   return next
 }
 
-// ---------- IndexedDB ----------
+// ---------- Database (Supabase) ----------
+// Every query is also limited by Row Level Security: you only ever get your own private rows.
 
-const DB_NAME = 'wardrobe'
-const DB_VERSION = 1
+type PieceRow = Database['public']['Tables']['pieces']['Row']
 
-let dbPromise: Promise<IDBDatabase> | null = null
+const toPiece = (r: PieceRow): Piece => ({
+  id: r.id,
+  category: r.category as CategoryId,
+  imagePath: r.image_path,
+  createdAt: Date.parse(r.created_at),
+  sample: r.is_sample || undefined,
+  label: r.label ?? undefined,
+  from: r.from_note ?? undefined,
+})
 
-function openDb(): Promise<IDBDatabase> {
-  if (dbPromise) return dbPromise
-  dbPromise = new Promise((resolve, reject) => {
-    const req = indexedDB.open(DB_NAME, DB_VERSION)
-    req.onupgradeneeded = () => {
-      const db = req.result
-      if (!db.objectStoreNames.contains('pieces')) db.createObjectStore('pieces', { keyPath: 'id' })
-      if (!db.objectStoreNames.contains('outfits')) db.createObjectStore('outfits', { keyPath: 'id' })
-    }
-    req.onsuccess = () => resolve(req.result)
-    req.onerror = () => {
-      dbPromise = null
-      reject(req.error)
-    }
+/** Your own pieces (published looks can expose other people's pieces, so filter by owner). */
+export async function listPieces(): Promise<Piece[]> {
+  const uid = await userId()
+  const { data, error } = await supabase.from('pieces').select('*').eq('owner_id', uid).order('created_at')
+  if (error) throw error
+  return data.map(toPiece)
+}
+
+/** Upload the photo to your folder in Storage, then record the piece. */
+export async function addPiece(input: { category: CategoryId; image: Blob; label?: string; sample?: boolean }): Promise<Piece> {
+  const uid = await userId()
+  const id = newId()
+  const path = `${uid}/${id}.jpg`
+  const up = await supabase.storage.from(PHOTO_BUCKET).upload(path, input.image, { contentType: 'image/jpeg' })
+  if (up.error) throw up.error
+  const { data, error } = await supabase
+    .from('pieces')
+    .insert({ id, owner_id: uid, category: input.category, image_path: path, label: input.label ?? null, is_sample: !!input.sample })
+    .select()
+    .single()
+  if (error) {
+    await supabase.storage.from(PHOTO_BUCKET).remove([path])
+    throw error
+  }
+  return toPiece(data)
+}
+
+export async function updatePiece(p: Piece) {
+  const { error } = await supabase
+    .from('pieces')
+    .update({ category: p.category, label: p.label ?? null, from_note: p.from ?? null })
+    .eq('id', p.id)
+  if (error) throw error
+}
+
+/** Remove the piece (it also leaves any look it was in) and its photo. */
+export async function deletePieces(pieces: Piece[]) {
+  if (pieces.length === 0) return
+  const { error } = await supabase.from('pieces').delete().in('id', pieces.map((p) => p.id))
+  if (error) throw error
+  await supabase.storage.from(PHOTO_BUCKET).remove(pieces.map((p) => p.imagePath))
+}
+
+type LookRow = Database['public']['Tables']['looks']['Row'] & { look_pieces: { slot: string; piece_id: string }[] }
+
+const toOutfit = (r: LookRow): Outfit => ({
+  id: r.id,
+  name: r.name,
+  occasion: r.occasion ?? undefined,
+  createdAt: Date.parse(r.created_at),
+  published: r.published,
+  publishedAt: r.published_at ? Date.parse(r.published_at) : undefined,
+  slots: Object.fromEntries(r.look_pieces.map((lp) => [lp.slot, lp.piece_id])),
+})
+
+/** Your own looks, newest first. */
+export async function listOutfits(): Promise<Outfit[]> {
+  const uid = await userId()
+  const { data, error } = await supabase
+    .from('looks')
+    .select('*, look_pieces(slot, piece_id)')
+    .eq('owner_id', uid)
+    .order('created_at', { ascending: false })
+  if (error) throw error
+  return data.map(toOutfit)
+}
+
+export async function addOutfit(o: Outfit) {
+  const uid = await userId()
+  const { error } = await supabase.from('looks').insert({
+    id: o.id,
+    owner_id: uid,
+    name: o.name ?? 'Untitled look',
+    occasion: o.occasion ?? null,
+    published: !!o.published,
+    published_at: o.publishedAt ? new Date(o.publishedAt).toISOString() : null,
+    created_at: new Date(o.createdAt).toISOString(),
   })
-  return dbPromise
+  if (error) throw error
+  const slots = Object.entries(o.slots).filter(([, pid]) => pid)
+  if (slots.length > 0) {
+    const res = await supabase.from('look_pieces').insert(slots.map(([slot, piece_id]) => ({ look_id: o.id, slot, piece_id: piece_id as string })))
+    if (res.error) {
+      await supabase.from('looks').delete().eq('id', o.id)
+      throw res.error
+    }
+  }
 }
 
-function run<T>(store: 'pieces' | 'outfits', mode: IDBTransactionMode, fn: (s: IDBObjectStore) => IDBRequest): Promise<T> {
-  return openDb().then(
-    (db) =>
-      new Promise<T>((resolve, reject) => {
-        const tx = db.transaction(store, mode)
-        const req = fn(tx.objectStore(store))
-        tx.oncomplete = () => resolve(req.result as T)
-        tx.onerror = () => reject(tx.error)
-        tx.onabort = () => reject(tx.error)
-      }),
-  )
+export async function setOutfitPublished(o: Outfit, publish: boolean): Promise<Outfit> {
+  const publishedAt = publish ? Date.now() : o.publishedAt
+  const { error } = await supabase
+    .from('looks')
+    .update({ published: publish, published_at: publishedAt ? new Date(publishedAt).toISOString() : null })
+    .eq('id', o.id)
+  if (error) throw error
+  return { ...o, published: publish, publishedAt }
 }
 
-export const listPieces = () =>
-  run<Piece[]>('pieces', 'readonly', (s) => s.getAll()).then((all) =>
-    all.sort((a, b) => a.createdAt - b.createdAt),
-  )
-export const putPiece = (p: Piece) => run('pieces', 'readwrite', (s) => s.put(p))
-export const deletePiece = (id: string) => run('pieces', 'readwrite', (s) => s.delete(id))
-export const listOutfits = () => run<Outfit[]>('outfits', 'readonly', (s) => s.getAll())
-export const putOutfit = (o: Outfit) => run('outfits', 'readwrite', (s) => s.put(o))
-export const deleteOutfit = (id: string) => run('outfits', 'readwrite', (s) => s.delete(id))
+export async function deleteOutfit(id: string) {
+  const { error } = await supabase.from('looks').delete().eq('id', id)
+  if (error) throw error
+}
+
+/** Short-lived photo links for pieces, keyed by piece id. */
+export async function pieceUrls(pieces: { id: string; imagePath: string }[]): Promise<Map<string, string>> {
+  const byPath = await signedPhotoUrls(pieces.map((p) => p.imagePath))
+  const out = new Map<string, string>()
+  for (const p of pieces) {
+    const url = byPath.get(p.imagePath)
+    if (url) out.set(p.id, url)
+  }
+  return out
+}
 
 // ---------- Photos ----------
 
 const MAX_EDGE = 1200
 
-/** Decode a photo and shrink it so a whole closet fits in browser storage. */
+/** Decode a photo and shrink it so uploads stay small and quick. */
 export async function preparePhoto(file: File): Promise<Blob> {
   const bitmap = await createImageBitmap(file)
   const scale = Math.min(1, MAX_EDGE / Math.max(bitmap.width, bitmap.height))
@@ -193,20 +278,10 @@ function rasterize(url: string): Promise<Blob> {
 }
 
 export async function loadSamples(manifest: SampleManifest): Promise<Piece[]> {
-  const now = Date.now()
-  const pieces = await Promise.all(
-    manifest.items.map(async (item, i) => {
-      const piece: Piece = {
-        id: `sample-${i}`,
-        category: item.category,
-        image: await rasterize(item.file),
-        createdAt: now + i,
-        sample: true,
-        label: item.label,
-      }
-      await putPiece(piece)
-      return piece
-    }),
-  )
+  const pieces: Piece[] = []
+  for (const item of manifest.items) {
+    const image = await rasterize(item.file)
+    pieces.push(await addPiece({ category: item.category, image, label: item.label, sample: true }))
+  }
   return pieces
 }

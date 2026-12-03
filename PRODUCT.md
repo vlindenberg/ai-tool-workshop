@@ -29,17 +29,17 @@ Two things set it apart, both confirmed by the owner:
 ## Capabilities and Constraints
 
 Confirmed:
+- Accounts: email + password sign-in (Supabase). Everything is behind sign-in. Pieces, looks, folders, likes, follows and measurements are private to each person (Row Level Security); published looks, the pieces and photos in them, and profiles (name, handle, bio) are visible to everyone signed in. Like and follower counts are public, who liked or followed is not. Data saved in a browser before accounts was not imported: accounts start fresh. See `supabase/SCHEMA.md`.
 - Users build a personal wardrobe by uploading photos of their own clothes.
 - Users create outfits by combining items from their wardrobe.
 - Users can follow other people; the Looks feed has Everyone, Following and Yours views, and can be filtered by occasion (Everyday, Work, Date night, Girls' night, Party, Weekend, Travel). Looks are tagged with an occasion when saved.
 - Users can save any look, their own or someone else's, into folders they create, from the feed, the look detail page or when saving.
 - Opening a look shows each piece with where it's from, in the owner's words (a shop, secondhand, a gift, how long they've had it). Users note this on their own pieces. It's information, never a buy link (principle 3).
 - Users have a profile (name, handle, short bio) and can publish looks they've saved. Published looks appear in a Looks feed, where people can like looks and open each other's profiles. Publishing is a choice made when saving, and can be undone from the profile.
-- Users can enter their body measurements (height, bust/chest, waist, hips; cm or inches), and the outfit figure adapts to their proportions. Measurements are optional and personal: they stay on the user's device and the figure remains an abstract sketch, never a realistic body or avatar.
+- Users can enter their body measurements (height, bust/chest, waist, hips; cm or inches), and the outfit figure adapts to their proportions. Measurements are optional and personal: they're saved privately to the user's account (no one else can read them; other people's looks are drawn on the standard figure) and the figure remains an abstract sketch, never a realistic body or avatar.
 
 Open decisions (do not assume):
 - Whether uploads get background removal or automatic tagging (category, color, season). The owner chose plain photo upload; anything beyond that is undecided.
-- Real accounts, sign-in and a server. For now profiles, published looks and likes live in the browser, so the feed only shows what's on this device plus the demo community.
 - Which devices it is designed for first.
 - Product name.
 
@@ -52,7 +52,7 @@ None yet. There is no name, logo, voice or identity. The working folder name "AI
 None real. There are no real users, testimonials, product photos or metrics, and future work must not present any as real.
 
 - Sample wardrobe: six hand-drawn SVG garments in `public/samples/`, tagged "sample" in the app and removable.
-- Demo community: six made-up people and twelve looks in `src/lib/community.ts`, drawn from recoloured sample garments. The Looks feed and each person's page say they're demo data. Replace them with real published looks once accounts exist.
+- Demo community: six made-up people and twelve looks in `src/lib/community.ts`, drawn from recoloured sample garments, kept in the feed beside real published looks. The Looks feed and each person's page say they're demo data.
 
 ## Product Principles
 

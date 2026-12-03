@@ -2,14 +2,16 @@ import { Link, createFileRoute } from '@tanstack/react-router'
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import { DemoCard } from '../components/DemoCard'
+import { PublishedCard } from '../components/PublishedCard'
 import { FolderPicker } from '../components/FolderPicker'
 import { LookCard, Monogram } from '../components/LookCard'
 import { SiteNav } from '../components/SiteNav'
 import { PlusIcon, TrashIcon } from '../components/icons'
 import { lookById } from '../lib/community'
-import { handleFrom, saveProfile } from '../lib/profile'
+import { signOut } from '../lib/auth'
+import { HandleTakenError, handleFrom, saveProfile } from '../lib/profile'
 import { useLooks } from '../lib/useLooks'
-import { deleteOutfit, putOutfit } from '../lib/wardrobe'
+import { deleteOutfit, setOutfitPublished } from '../lib/wardrobe'
 import type { Outfit } from '../lib/wardrobe'
 
 export const Route = createFileRoute('/profile')({
@@ -29,6 +31,8 @@ function ProfilePage() {
   const [handle, setHandle] = useState('')
   const [bio, setBio] = useState('')
   const [error, setError] = useState<string | null>(null)
+  const [handleError, setHandleError] = useState<string | null>(null)
+  const [busy, setBusy] = useState(false)
 
   useEffect(() => {
     setName(profile?.name ?? '')
@@ -39,25 +43,34 @@ function ProfilePage() {
   const published = outfits.filter((o) => o.published).length
   const showForm = editing || (loaded && !profile)
 
-  const submit = (e: FormEvent) => {
+  const submit = async (e: FormEvent) => {
     e.preventDefault()
     const n = name.trim()
     if (!n) {
       setError('Add your name.')
       return
     }
+    if (!profile) return
     const h = handleFrom(handle.trim() || n)
     const next = { name: n, handle: h, bio: bio.trim() }
-    saveProfile(next)
-    setProfile(next)
-    setEditing(false)
-    setError(null)
+    setBusy(true)
+    setHandleError(null)
+    try {
+      await saveProfile(next)
+      setProfile({ ...profile, ...next })
+      setEditing(false)
+      setError(null)
+    } catch (err) {
+      setHandleError(err instanceof HandleTakenError ? `@${h} is taken. Try another handle.` : "Your profile couldn't be saved. Try again.")
+    } finally {
+      setBusy(false)
+    }
   }
 
   const setPublished = async (o: Outfit, publish: boolean) => {
-    const next = { ...o, published: publish, publishedAt: publish ? Date.now() : o.publishedAt }
-    await putOutfit(next)
+    const next = await setOutfitPublished(o, publish)
     setOutfits((list) => list.map((x) => (x.id === o.id ? next : x)))
+    ctx.syncOwn(next)
   }
 
   const remove = async (o: Outfit) => {
@@ -81,7 +94,7 @@ function ProfilePage() {
           lookTitle={o.name ?? 'this look'}
           folders={folders}
           onToggle={ctx.toggleFolder}
-          onCreate={(n, lid) => ctx.createFolder(n, lid)}
+          onCreate={(n, lid) => void ctx.createFolder(n, lid)}
         />
       }
       actions={
@@ -108,9 +121,9 @@ function ProfilePage() {
       </header>
 
       {showForm ? (
-        <form className="profile-form" onSubmit={submit} noValidate>
+        <form className="profile-form" onSubmit={(e) => void submit(e)} noValidate>
           <h1 className="chapter-title">{profile ? 'Edit profile' : 'Your profile'}</h1>
-          <p className="chapter-sub">This is how you appear on looks you publish. It stays in this browser for now.</p>
+          <p className="chapter-sub">This is how you appear on looks you publish. Everyone signed in can see your name, handle and bio.</p>
           <div className="profile-fields">
             <div className="field">
               <label className="field-label" htmlFor="p-name">
@@ -150,9 +163,19 @@ function ProfilePage() {
                   maxLength={24}
                   placeholder={name ? handleFrom(name) : 'your.name'}
                   autoComplete="username"
-                  onChange={(e) => setHandle(e.currentTarget.value)}
+                  aria-invalid={handleError ? true : undefined}
+                  aria-describedby={handleError ? 'p-handle-err' : undefined}
+                  onChange={(e) => {
+                    setHandle(e.currentTarget.value)
+                    setHandleError(null)
+                  }}
                 />
               </div>
+              {handleError && (
+                <p id="p-handle-err" className="field-error">
+                  {handleError}
+                </p>
+              )}
             </div>
             <div className="field field--wide">
               <label className="field-label" htmlFor="p-bio">
@@ -170,7 +193,7 @@ function ProfilePage() {
             </div>
           </div>
           <div className="measure-actions">
-            <button type="submit" className="btn btn--ink">
+            <button type="submit" className="btn btn--ink" disabled={busy}>
               Save profile
             </button>
             {profile && (
@@ -192,9 +215,14 @@ function ProfilePage() {
                 {pieces.length} pieces · {outfits.length} looks · {published} published · following {ctx.following.size}
               </p>
             </div>
-            <button type="button" className="text-btn profile-edit" onClick={() => setEditing(true)}>
-              Edit profile
-            </button>
+            <div className="profile-edit">
+              <button type="button" className="text-btn" onClick={() => setEditing(true)}>
+                Edit profile
+              </button>
+              <button type="button" className="text-btn" onClick={() => void signOut()}>
+                Sign out
+              </button>
+            </div>
           </section>
         )
       )}
@@ -217,9 +245,9 @@ function ProfilePage() {
             onSubmit={(e) => {
               e.preventDefault()
               if (!newFolder.trim()) return
-              const f = ctx.createFolder(newFolder)
+              const nameNow = newFolder
               setNewFolder('')
-              setTab(f.id)
+              void ctx.createFolder(nameNow).then((f) => setTab(f.id))
             }}
           >
             <PlusIcon className="folder-new-icon" />
@@ -273,7 +301,13 @@ function ProfilePage() {
                     </li>
                   )
                 const o = outfits.find((x) => x.id === lid)
-                return o ? <li key={lid}>{ownCard(o)}</li> : null
+                if (o) return <li key={lid}>{ownCard(o)}</li>
+                const pub = ctx.published.find((x) => x.id === lid)
+                return pub ? (
+                  <li key={lid}>
+                    <PublishedCard look={pub} ctx={ctx} showFollow={false} />
+                  </li>
+                ) : null
               })}
             </ul>
           )

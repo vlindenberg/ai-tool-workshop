@@ -1,8 +1,7 @@
 import { Link, createFileRoute } from '@tanstack/react-router'
 import { useMemo, useState } from 'react'
 import { DemoCard } from '../components/DemoCard'
-import { FolderPicker } from '../components/FolderPicker'
-import { LookCard } from '../components/LookCard'
+import { PublishedCard } from '../components/PublishedCard'
 import { SiteNav } from '../components/SiteNav'
 import { COMMUNITY_LOOKS, PEOPLE } from '../lib/community'
 import { OCCASIONS } from '../lib/occasions'
@@ -17,15 +16,19 @@ type Who = 'all' | 'following' | 'mine'
 
 function LooksPage() {
   const ctx = useLooks()
-  const { outfits, pieceUrls, profile, body, likes, toggleLike, following, loaded } = ctx
+  const { published, profile, following, loaded } = ctx
   const [who, setWho] = useState<Who>('all')
   const [occasion, setOccasion] = useState<string | null>(null)
   // Demo looks are dated relative to this visit, so the feed always reads as recent.
   const [now] = useState(() => Date.now())
 
-  const mine = outfits.filter((o) => o.published)
+  const mine = published.filter((l) => l.author.id === profile?.id)
   const feed = useMemo(() => {
-    const own = who === 'following' ? [] : mine.map((o) => ({ kind: 'own' as const, id: o.id, at: o.publishedAt ?? o.createdAt, occasion: o.occasion, outfit: o }))
+    const real = published
+      .filter((l) =>
+        who === 'mine' ? l.author.id === profile?.id : who === 'following' ? following.has(l.author.id) : true,
+      )
+      .map((l) => ({ kind: 'real' as const, id: l.id, at: l.publishedAt, occasion: l.occasion, look: l }))
     const demo =
       who === 'mine'
         ? []
@@ -36,8 +39,8 @@ function LooksPage() {
             occasion: l.occasion as string | undefined,
             look: l,
           }))
-    return [...own, ...demo].filter((x) => !occasion || x.occasion === occasion).sort((a, b) => b.at - a.at)
-  }, [mine, who, occasion, following, now])
+    return [...real, ...demo].filter((x) => !occasion || x.occasion === occasion).sort((a, b) => b.at - a.at)
+  }, [published, profile, who, occasion, following, now])
 
   const emptyCopy =
     who === 'following' && following.size === 0
@@ -70,8 +73,8 @@ function LooksPage() {
         </div>
       </div>
       <p className="chapter-sub">
-        Outfits people built from their own wardrobes. The {PEOPLE.length} people and their looks here are demo data,
-        made up so you can try the feed. Looks you publish appear here too, on this device.
+        Outfits people built from their own wardrobes. Looks people publish appear here for everyone signed in. The{' '}
+        {PEOPLE.length} people marked demo, and their looks, are made up so the feed isn’t empty.
       </p>
 
       <div className="occasions" role="group" aria-label="Filter by occasion">
@@ -91,6 +94,11 @@ function LooksPage() {
         ))}
       </div>
 
+      {ctx.failed && (
+        <p className="alert" role="alert">
+          Looks couldn't be loaded. Check your connection and reload the page.
+        </p>
+      )}
       {loaded && feed.length === 0 ? (
         <div className="empty-note">
           <p className="hand empty-note-title">{emptyCopy.title}</p>
@@ -115,31 +123,9 @@ function LooksPage() {
       ) : (
         <ul className="looks-grid">
           {feed.map((item) =>
-            item.kind === 'own' ? (
+            item.kind === 'real' ? (
               <li key={item.id}>
-                <LookCard
-                  id={item.id}
-                  title={item.outfit.name ?? 'Untitled look'}
-                  dressing={item.outfit.slots}
-                  urls={pieceUrls}
-                  body={body}
-                  occasion={item.outfit.occasion}
-                  author={{ name: profile?.name ?? 'You', handle: profile?.handle ?? 'you' }}
-                  postedAt={item.at}
-                  likes={likes.has(item.id) ? 1 : 0}
-                  liked={likes.has(item.id)}
-                  onLike={() => toggleLike(item.id)}
-                  status="yours"
-                  save={
-                    <FolderPicker
-                      lookId={item.id}
-                      lookTitle={item.outfit.name ?? 'this look'}
-                      folders={ctx.folders}
-                      onToggle={ctx.toggleFolder}
-                      onCreate={(name, id) => ctx.createFolder(name, id)}
-                    />
-                  }
-                />
+                <PublishedCard look={item.look} ctx={ctx} />
               </li>
             ) : (
               <li key={item.id}>

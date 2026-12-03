@@ -22,7 +22,8 @@ type Props = {
   urls: Map<string, string>
   body: Measurements
   occasion?: string
-  author?: { name: string; handle: string; demo?: boolean }
+  /** `self` links to your own profile; everyone else (demo people included) to their page. */
+  author?: { name: string; handle: string; self?: boolean }
   postedAt?: number
   likes?: number
   liked?: boolean
@@ -61,12 +62,12 @@ export function LookCard(props: Props) {
           <div className="look-by">
             <Monogram name={author.name} />
             <span className="look-author">
-              {author.demo ? (
-                <Link to="/people/$handle" params={{ handle: author.handle }} className="look-name">
+              {author.self ? (
+                <Link to="/profile" className="look-name">
                   {author.name}
                 </Link>
               ) : (
-                <Link to="/profile" className="look-name">
+                <Link to="/people/$handle" params={{ handle: author.handle }} className="look-name">
                   {author.name}
                 </Link>
               )}

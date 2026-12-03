@@ -1560,3 +1560,33 @@ a.look-page:hover {
     transition-duration: 1ms !important;
   }
 }
+
+/* ---------- Sign in ---------- */
+
+.auth {
+  max-width: 640px;
+  padding-top: clamp(48px, 12vh, 120px);
+}
+.auth-kicker {
+  font-size: 1.75rem;
+  line-height: 1;
+  color: var(--pencil);
+  margin-bottom: var(--space-3);
+}
+.auth-form {
+  margin-top: var(--space-6);
+}
+.auth-fields {
+  display: grid;
+  gap: var(--space-5);
+}
+.auth-opening {
+  padding: var(--space-8) var(--space-6);
+  text-align: center;
+  font-size: 2.25rem;
+  color: var(--pencil);
+}
+.profile-edit {
+  display: flex;
+  gap: var(--space-4);
+}

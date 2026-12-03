@@ -21,3 +21,6 @@ sample-clothes/
 # Third-party Impeccable design tool: stays local, not published
 .claude/skills/
 .claude/agents/
+
+# Build output for Vercel (made by Nitro during the build)
+.vercel

@@ -5,7 +5,7 @@ import { Croquis } from '../components/Croquis'
 import { CameraIcon, PlusIcon, TickIcon, TrashIcon } from '../components/icons'
 import { MeasurementsPanel } from '../components/MeasurementsPanel'
 import { SiteNav } from '../components/SiteNav'
-import { loadFolders, newFolderId, saveFolders } from '../lib/folders'
+import { createFolder, loadFolders, setInFolder } from '../lib/folders'
 import type { Folder } from '../lib/folders'
 import { OCCASIONS } from '../lib/occasions'
 import { handleFrom, loadProfile, saveProfile } from '../lib/profile'
@@ -14,17 +14,19 @@ import { STANDARD, loadMeasurements, loadUnit, saveMeasurements, saveUnit, toUni
 import type { Measurements, Unit } from '../lib/body'
 import {
   CATEGORIES,
+  addOutfit,
+  addPiece,
   categoryById,
-  deletePiece,
+  deletePieces,
   dress,
   listOutfits,
   listPieces,
   loadSamples,
   newId,
+  pieceUrls,
   sampleManifest,
   preparePhoto,
-  putOutfit,
-  putPiece,
+  updatePiece,
 } from '../lib/wardrobe'
 import type { CategoryId, Dressing, Piece, SlotId } from '../lib/wardrobe'
 
@@ -61,9 +63,12 @@ function WardrobePage() {
   const [folderId, setFolderId] = useState('')
   const [newFolderName, setNewFolderName] = useState('')
 
+  const [saveError, setSaveError] = useState<string | null>(null)
+  const [saving, setSaving] = useState(false)
+
   useEffect(() => {
-    setProfile(loadProfile())
-    setFolders(loadFolders())
+    loadProfile().then(setProfile).catch(() => setStorageError(true))
+    loadFolders().then(setFolders).catch(() => setStorageError(true))
   }, [])
 
   useEffect(() => {
@@ -75,7 +80,7 @@ function WardrobePage() {
   const measureId = useId()
 
   useEffect(() => {
-    setBody(loadMeasurements())
+    loadMeasurements().then(setBody).catch(() => setStorageError(true))
     setUnit(loadUnit())
     // A link to /#measurements opens the panel straight away.
     if (window.location.hash === '#measurements') setMeasuring(true)
@@ -102,14 +107,27 @@ function WardrobePage() {
       .finally(() => setLoaded(true))
   }, [])
 
-  // One object URL per stored photo; released when the piece goes.
+  // One link per photo: fresh uploads show from this device, the rest are signed links to Storage.
   useEffect(() => {
-    setUrls((prev) => {
-      const next = new Map<string, string>()
-      for (const p of pieces) next.set(p.id, prev.get(p.id) ?? URL.createObjectURL(p.image))
-      for (const [id, url] of prev) if (!next.has(id)) URL.revokeObjectURL(url)
-      return next
-    })
+    const missing = pieces.filter((p) => !urls.has(p.id))
+    const gone = [...urls.keys()].filter((id) => !pieces.some((p) => p.id === id))
+    if (gone.length > 0) {
+      setUrls((prev) => {
+        const next = new Map(prev)
+        for (const id of gone) {
+          const u = next.get(id)
+          if (u?.startsWith('blob:')) URL.revokeObjectURL(u)
+          next.delete(id)
+        }
+        return next
+      })
+    }
+    if (missing.length > 0) {
+      void pieceUrls(missing)
+        .then((m) => setUrls((prev) => new Map([...prev, ...m])))
+        .catch(() => setStorageError(true))
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pieces])
 
   const category = categoryById(open)
@@ -127,8 +145,8 @@ function WardrobePage() {
       for (const file of list) {
         try {
           const image = await preparePhoto(file)
-          const piece: Piece = { id: newId(), category: open, image, createdAt: Date.now() }
-          await putPiece(piece)
+          const piece = await addPiece({ category: open, image })
+          setUrls((prev) => new Map(prev).set(piece.id, URL.createObjectURL(image)))
           setPieces((ps) => [...ps, piece])
         } catch {
           failed++
@@ -139,8 +157,8 @@ function WardrobePage() {
       if (failed > 0) {
         setUploadError(
           failed === list.length && list.length === 1
-            ? "That file couldn't be opened as a photo. Try a JPG or PNG."
-            : `${failed} of ${list.length} files couldn't be opened as photos. Try JPG or PNG.`,
+            ? "That photo couldn't be added. Try a JPG or PNG, and check your connection."
+            : `${failed} of ${list.length} photos couldn't be added. Try JPG or PNG, and check your connection.`,
         )
       }
     },
@@ -163,7 +181,7 @@ function WardrobePage() {
 
   const movePiece = async (piece: Piece, to: CategoryId) => {
     const moved = { ...piece, category: to }
-    await putPiece(moved)
+    await updatePiece(moved)
     setPieces((ps) => ps.map((p) => (p.id === piece.id ? moved : p)))
     setDressing((d) => {
       const next = { ...d }
@@ -176,12 +194,12 @@ function WardrobePage() {
     const value = from.trim() || undefined
     if (value === piece.from) return
     const next = { ...piece, from: value }
-    await putPiece(next)
+    await updatePiece(next)
     setPieces((ps) => ps.map((p) => (p.id === piece.id ? next : p)))
   }
 
   const removePiece = async (piece: Piece) => {
-    await deletePiece(piece.id)
+    await deletePieces([piece])
     setPieces((ps) => ps.filter((p) => p.id !== piece.id))
     setDressing((d) => {
       const next = { ...d }
@@ -199,47 +217,53 @@ function WardrobePage() {
   }
 
   const saveLook = async (publish: boolean) => {
-    if (dressedCount === 0) return
-    let author = profile
-    if (publish && !author) {
-      const name = yourName.trim()
-      if (!name) {
-        setNameError('Add your name so people know whose look it is.')
-        return
+    if (dressedCount === 0 || saving) return
+    setSaveError(null)
+    setSaving(true)
+    try {
+      if (publish && !profile) {
+        const name = yourName.trim()
+        if (!name) {
+          setNameError('Add your name so people know whose look it is.')
+          return
+        }
+        await saveProfile({ name, handle: handleFrom(name), bio: '' })
+        setProfile(await loadProfile())
       }
-      author = { name, handle: handleFrom(name), bio: '' }
-      saveProfile(author)
-      setProfile(author)
+      const n = outfitCount + 1
+      const now = Date.now()
+      const lookId = newId()
+      await addOutfit({
+        id: lookId,
+        occasion: occasion ?? undefined,
+        slots: dressing,
+        createdAt: now,
+        name: lookName.trim() || `Look ${n}`,
+        published: publish,
+        publishedAt: publish ? now : undefined,
+      })
+      if (folderId === 'new' && newFolderName.trim()) {
+        const f = await createFolder(newFolderName)
+        await setInFolder(f.id, lookId, false, true)
+        setFolders((prev) => [...prev, { ...f, lookIds: [lookId] }])
+      } else if (folderId && folderId !== 'new') {
+        await setInFolder(folderId, lookId, false, true)
+        setFolders((prev) => prev.map((f) => (f.id === folderId ? { ...f, lookIds: [...f.lookIds, lookId] } : f)))
+      }
+      setOutfitCount(n)
+      setNaming(false)
+      setLookName('')
+      setOccasion(null)
+      setNewFolderName('')
+      setFolderId('')
+      setJustPublished(publish)
+      setSavedNote(publish ? 'published to Looks' : n === 1 ? 'saved: your first look' : `saved: ${n} looks so far`)
+    } catch (err) {
+      console.error(err)
+      setSaveError("The look couldn't be saved. Check your connection and try again.")
+    } finally {
+      setSaving(false)
     }
-    const n = outfitCount + 1
-    const now = Date.now()
-    const lookId = newId()
-    if (folderId === 'new' && newFolderName.trim()) {
-      const next = [...folders, { id: newFolderId(), name: newFolderName.trim().slice(0, 40), lookIds: [lookId] }]
-      saveFolders(next)
-      setFolders(next)
-    } else if (folderId && folderId !== 'new') {
-      const next = folders.map((f) => (f.id === folderId ? { ...f, lookIds: [...f.lookIds, lookId] } : f))
-      saveFolders(next)
-      setFolders(next)
-    }
-    await putOutfit({
-      id: lookId,
-      occasion: occasion ?? undefined,
-      slots: dressing,
-      createdAt: now,
-      name: lookName.trim() || `Look ${n}`,
-      published: publish,
-      publishedAt: publish ? now : undefined,
-    })
-    setOutfitCount(n)
-    setNaming(false)
-    setLookName('')
-    setOccasion(null)
-    setNewFolderName('')
-    setFolderId('')
-    setJustPublished(publish)
-    setSavedNote(publish ? 'published to Looks' : n === 1 ? 'saved: your first look' : `saved: ${n} looks so far`)
   }
 
   const onTabKey = (e: KeyboardEvent<HTMLButtonElement>, i: number) => {
@@ -270,7 +294,7 @@ function WardrobePage() {
 
   const removeSamples = async () => {
     const samples = pieces.filter((p) => p.sample)
-    await Promise.all(samples.map((p) => deletePiece(p.id)))
+    await deletePieces(samples)
     const ids = new Set(samples.map((p) => p.id))
     setPieces((ps) => ps.filter((p) => !ids.has(p.id)))
     setDressing((d) => {
@@ -360,8 +384,7 @@ function WardrobePage() {
 
           {storageError && (
             <p className="alert" role="alert">
-              This browser won't let the wardrobe save photos (private browsing can block it). Photos you add now
-              will disappear when you close the page.
+              Your wardrobe couldn't be reached. Check your connection and reload the page.
             </p>
           )}
           {uploadError && (
@@ -508,7 +531,7 @@ function WardrobePage() {
             }}
             onSave={(m) => {
               setBody(m)
-              saveMeasurements(m)
+              saveMeasurements(m, unit).catch(() => setStorageError(true))
             }}
             onClose={() => setMeasuring(false)}
           />
@@ -629,11 +652,16 @@ function WardrobePage() {
                 )}
               </>
             )}
+            {saveError && (
+              <p className="field-error" role="alert">
+                {saveError}
+              </p>
+            )}
             <div className="save-actions">
-              <button type="submit" className="btn btn--line">
+              <button type="submit" className="btn btn--line" disabled={saving}>
                 Save
               </button>
-              <button type="button" className="btn btn--ink" onClick={() => void saveLook(true)}>
+              <button type="button" className="btn btn--ink" disabled={saving} onClick={() => void saveLook(true)}>
                 Save &amp; publish
               </button>
               <button type="button" className="text-btn" onClick={() => setNaming(false)}>

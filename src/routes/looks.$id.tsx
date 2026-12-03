@@ -9,6 +9,7 @@ import { HeartIcon } from '../components/icons'
 import { lookById, personByHandle, timeAgo } from '../lib/community'
 import { garmentById } from '../lib/garments'
 import { occasionLabel } from '../lib/occasions'
+import { STANDARD } from '../lib/body'
 import { useLooks } from '../lib/useLooks'
 import { SLOT_LABELS, categoryById } from '../lib/wardrobe'
 import type { SlotId } from '../lib/wardrobe'
@@ -35,9 +36,11 @@ function LookDetail() {
 
   const demo = lookById(id)
   const own = ctx.outfits.find((o) => o.id === id)
+  const pub = ctx.published.find((l) => l.id === id)
   const person = demo ? personByHandle(demo.handle) : undefined
+  const isMine = !!own || (!!pub && pub.author.id === ctx.profile?.id)
 
-  if (!demo && !own) {
+  if (!demo && !own && !pub) {
     return (
       <main className="sheet">
         <header className="bar">
@@ -58,22 +61,26 @@ function LookDetail() {
     )
   }
 
-  const title = demo?.title ?? own?.name ?? 'Untitled look'
-  const dressing = demo?.dressing ?? own?.slots ?? {}
+  const title = demo?.title ?? own?.name ?? pub?.name ?? 'Untitled look'
+  const dressing = demo?.dressing ?? own?.slots ?? pub?.slots ?? {}
   const urls = demo ? ctx.demoUrls : ctx.pieceUrls
-  const body = person?.body ?? ctx.body
-  const occasion = occasionLabel(demo?.occasion ?? own?.occasion)
+  // Other people's measurements are private, so their looks are drawn on the standard figure.
+  const body = person?.body ?? (isMine ? ctx.body : STANDARD)
+  const occasion = occasionLabel(demo?.occasion ?? own?.occasion ?? pub?.occasion)
   const author = person
-    ? { name: person.name, handle: person.handle }
-    : { name: ctx.profile?.name ?? 'You', handle: ctx.profile?.handle ?? 'you' }
-  const postedAt = demo ? now - demo.hoursAgo * 3_600_000 : (own?.publishedAt ?? own?.createdAt ?? now)
+    ? { name: person.name, handle: person.handle, key: person.handle }
+    : pub && !isMine
+      ? { name: pub.author.name, handle: pub.author.handle, key: pub.author.id }
+      : { name: ctx.profile?.name ?? 'You', handle: ctx.profile?.handle ?? 'you', key: null }
+  const postedAt = demo ? now - demo.hoursAgo * 3_600_000 : (pub?.publishedAt ?? own?.publishedAt ?? own?.createdAt ?? now)
   const liked = ctx.likes.has(id)
+  const likeTotal = demo ? demo.likes + (liked ? 1 : 0) : ctx.likeCount(id)
   const pieceCount = Object.keys(dressing).length
 
   const about = (slot: SlotId) => {
     const ref = dressing[slot] as string
     if (demo) return { name: garmentById(ref)?.label ?? SLOT_LABELS[slot], from: demo.sources[slot]?.from }
-    const piece = ctx.pieces.find((p) => p.id === ref)
+    const piece = ctx.pieceInfo.get(ref)
     return {
       name: piece?.label ?? (piece ? categoryById(piece.category).label.replace(/s$/, '').toLowerCase() : SLOT_LABELS[slot]),
       from: piece?.from,
@@ -110,8 +117,8 @@ function LookDetail() {
           <div className="look-by">
             <Monogram name={author.name} />
             <span className="look-author">
-              {person ? (
-                <Link to="/people/$handle" params={{ handle: person.handle }} className="look-name">
+              {author.key ? (
+                <Link to="/people/$handle" params={{ handle: author.handle }} className="look-name">
                   {author.name}
                 </Link>
               ) : (
@@ -123,12 +130,12 @@ function LookDetail() {
                 @{author.handle} · {timeAgo(now - postedAt)}
               </span>
             </span>
-            {person && (
+            {author.key && (
               <FollowButton
-                name={person.name}
+                name={author.name}
                 size="sm"
-                following={ctx.following.has(person.handle)}
-                onToggle={() => ctx.toggleFollow(person.handle)}
+                following={ctx.following.has(author.key)}
+                onToggle={() => ctx.toggleFollow(author.key as string)}
               />
             )}
           </div>
@@ -142,14 +149,14 @@ function LookDetail() {
               onClick={() => ctx.toggleLike(id)}
             >
               <HeartIcon filled={liked} />
-              <span className="like-count">{(demo?.likes ?? 0) + (liked ? 1 : 0)}</span>
+              <span className="like-count">{likeTotal}</span>
             </button>
             <FolderPicker
               lookId={id}
               lookTitle={title}
               folders={ctx.folders}
               onToggle={ctx.toggleFolder}
-              onCreate={(name, lookId) => ctx.createFolder(name, lookId)}
+              onCreate={(name, lookId) => void ctx.createFolder(name, lookId)}
             />
           </div>
           {demo && <p className="detail-note">Demo data. Where a piece is from is what the owner wrote, not a shop link.</p>}
