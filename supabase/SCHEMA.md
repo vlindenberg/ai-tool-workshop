@@ -49,6 +49,7 @@ number added if it's taken).
 | image_path | text | where the photo is in Storage: `<your id>/<piece id>.jpg` |
 | label | text, optional | |
 | from_note | text, optional | "where it's from", up to 60, in your words, never a link |
+| back_image_path | text, optional | a photo of the piece's back (`<your id>/...`), shown when the figure turns around |
 | is_sample | boolean | |
 | created_at | timestamptz | |
 
@@ -125,6 +126,8 @@ Migrations in `supabase/migrations/` (applied to project `vmlfgeymaeljrznwoecq`)
 3. `…_fix_piece_policy_recursion.sql`: the "pieces in published looks" rule now asks a small helper
    (`private.piece_in_published_look`) instead of re-entering the look rules, which Postgres refused as a loop.
    The helper sits in a `private` schema the API doesn't expose.
+4. `…_piece_back_photos.sql`: optional back photo per piece; back photos of pieces in published looks
+   are viewable like front photos.
 
 Decisions: measurements live in the account (private); accounts start fresh (nothing imported from the
 browser); everything is behind sign-in, though the rules already allow signed-out reading of published looks.

@@ -22,6 +22,7 @@ export function useLooks() {
   const [published, setPublished] = useState<PublishedLook[]>([])
   const [pieceInfo, setPieceInfo] = useState<Map<string, PieceInfo>>(new Map())
   const [pieceUrls, setPieceUrls] = useState<Map<string, string>>(new Map())
+  const [backUrls, setBackUrls] = useState<Map<string, string>>(new Map())
   const [demoUrls, setDemoUrls] = useState<Map<string, string>>(new Map())
   const [profile, setProfile] = useState<Profile | null>(null)
   const [body, setBody] = useState<Measurements>(STANDARD)
@@ -48,7 +49,7 @@ export function useLooks() {
         ])
         const info = new Map<string, PieceInfo>()
         for (const look of pub) for (const x of look.pieces) info.set(x.id, x)
-        for (const x of p) info.set(x.id, { id: x.id, category: x.category, imagePath: x.imagePath, label: x.label, from: x.from })
+        for (const x of p) info.set(x.id, { id: x.id, category: x.category, imagePath: x.imagePath, backPath: x.backPath, label: x.label, from: x.from })
         const urls = await signPieceUrls([...info.values()])
         if (!live) return
         setProfile(me)
@@ -61,7 +62,8 @@ export function useLooks() {
         setPublished(pub)
         setLikeCounts(new Map(pub.map((l) => [l.id, l.likesCount])))
         setPieceInfo(info)
-        setPieceUrls(urls)
+        setPieceUrls(urls.front)
+        setBackUrls(urls.back)
       } catch (err) {
         console.error(err)
         if (live) setFailed(true)
@@ -171,6 +173,7 @@ export function useLooks() {
     published,
     pieceInfo,
     pieceUrls,
+    backUrls,
     demoUrls,
     profile,
     setProfile,

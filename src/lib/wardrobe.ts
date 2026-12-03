@@ -47,6 +47,8 @@ export type Piece = {
   category: CategoryId
   /** Where the photo is in Supabase Storage: "<owner id>/<piece id>.jpg". */
   imagePath: string
+  /** Optional photo of the back, shown when the figure turns around. */
+  backPath?: string
   createdAt: number
   /** Sample pieces come from the drawn sample wardrobe and can be removed in one go. */
   sample?: boolean
@@ -93,6 +95,7 @@ const toPiece = (r: PieceRow): Piece => ({
   id: r.id,
   category: r.category as CategoryId,
   imagePath: r.image_path,
+  backPath: r.back_image_path ?? undefined,
   createdAt: Date.parse(r.created_at),
   sample: r.is_sample || undefined,
   label: r.label ?? undefined,
@@ -139,7 +142,31 @@ export async function deletePieces(pieces: Piece[]) {
   if (pieces.length === 0) return
   const { error } = await supabase.from('pieces').delete().in('id', pieces.map((p) => p.id))
   if (error) throw error
-  await supabase.storage.from(PHOTO_BUCKET).remove(pieces.map((p) => p.imagePath))
+  await supabase.storage.from(PHOTO_BUCKET).remove(pieces.flatMap((p) => (p.backPath ? [p.imagePath, p.backPath] : [p.imagePath])))
+}
+
+/** Add or replace the photo of a piece's back. */
+export async function setBackPhoto(piece: Piece, image: Blob): Promise<Piece> {
+  const uid = await userId()
+  // A new name each time, so a replaced photo never shows from a cached link.
+  const path = `${uid}/${piece.id}-back-${Date.now().toString(36)}.jpg`
+  const up = await supabase.storage.from(PHOTO_BUCKET).upload(path, image, { contentType: 'image/jpeg' })
+  if (up.error) throw up.error
+  const { error } = await supabase.from('pieces').update({ back_image_path: path }).eq('id', piece.id)
+  if (error) {
+    await supabase.storage.from(PHOTO_BUCKET).remove([path])
+    throw error
+  }
+  if (piece.backPath) await supabase.storage.from(PHOTO_BUCKET).remove([piece.backPath])
+  return { ...piece, backPath: path }
+}
+
+export async function removeBackPhoto(piece: Piece): Promise<Piece> {
+  if (!piece.backPath) return piece
+  const { error } = await supabase.from('pieces').update({ back_image_path: null }).eq('id', piece.id)
+  if (error) throw error
+  await supabase.storage.from(PHOTO_BUCKET).remove([piece.backPath])
+  return { ...piece, backPath: undefined }
 }
 
 type LookRow = Database['public']['Tables']['looks']['Row'] & { look_pieces: { slot: string; piece_id: string }[] }
@@ -203,15 +230,20 @@ export async function deleteOutfit(id: string) {
   if (error) throw error
 }
 
-/** Short-lived photo links for pieces, keyed by piece id. */
-export async function pieceUrls(pieces: { id: string; imagePath: string }[]): Promise<Map<string, string>> {
-  const byPath = await signedPhotoUrls(pieces.map((p) => p.imagePath))
-  const out = new Map<string, string>()
+type Photographed = { id: string; imagePath: string; backPath?: string }
+
+/** Short-lived photo links for pieces, keyed by piece id: fronts, and backs where there is one. */
+export async function pieceUrls(pieces: Photographed[]): Promise<{ front: Map<string, string>; back: Map<string, string> }> {
+  const byPath = await signedPhotoUrls(pieces.flatMap((p) => (p.backPath ? [p.imagePath, p.backPath] : [p.imagePath])))
+  const front = new Map<string, string>()
+  const back = new Map<string, string>()
   for (const p of pieces) {
-    const url = byPath.get(p.imagePath)
-    if (url) out.set(p.id, url)
+    const f = byPath.get(p.imagePath)
+    if (f) front.set(p.id, f)
+    const b = p.backPath ? byPath.get(p.backPath) : undefined
+    if (b) back.set(p.id, b)
   }
-  return out
+  return { front, back }
 }
 
 // ---------- Photos ----------

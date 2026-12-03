@@ -1,7 +1,7 @@
 import { Link, createFileRoute } from '@tanstack/react-router'
 import { useCallback, useEffect, useId, useRef, useState } from 'react'
 import type { KeyboardEvent } from 'react'
-import { Croquis } from '../components/Croquis'
+import { Croquis, useTurn } from '../components/Croquis'
 import { CameraIcon, PlusIcon, TickIcon, TrashIcon } from '../components/icons'
 import { MeasurementsPanel } from '../components/MeasurementsPanel'
 import { SiteNav } from '../components/SiteNav'
@@ -19,6 +19,8 @@ import {
   categoryById,
   deletePieces,
   dress,
+  removeBackPhoto,
+  setBackPhoto,
   listOutfits,
   listPieces,
   loadSamples,
@@ -43,7 +45,12 @@ function WardrobePage() {
   const [outfitCount, setOutfitCount] = useState(0)
   const [savedNote, setSavedNote] = useState<string | null>(null)
   const [urls, setUrls] = useState<Map<string, string>>(new Map())
+  const [backUrls, setBackUrls] = useState<Map<string, string>>(new Map())
   const fileInput = useRef<HTMLInputElement>(null)
+  const backInput = useRef<HTMLInputElement>(null)
+  const [backFor, setBackFor] = useState<Piece | null>(null)
+  const [backBusy, setBackBusy] = useState<string | null>(null)
+  const turn = useTurn()
   const tabRefs = useRef<Partial<Record<CategoryId, HTMLButtonElement | null>>>({})
   const panelId = useId()
   const figureRef = useRef<HTMLElement>(null)
@@ -124,7 +131,10 @@ function WardrobePage() {
     }
     if (missing.length > 0) {
       void pieceUrls(missing)
-        .then((m) => setUrls((prev) => new Map([...prev, ...m])))
+        .then((m) => {
+          setUrls((prev) => new Map([...prev, ...m.front]))
+          setBackUrls((prev) => new Map([...prev, ...m.back]))
+        })
         .catch(() => setStorageError(true))
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -196,6 +206,43 @@ function WardrobePage() {
     const next = { ...piece, from: value }
     await updatePiece(next)
     setPieces((ps) => ps.map((p) => (p.id === piece.id ? next : p)))
+  }
+
+  const pickBack = (piece: Piece) => {
+    setBackFor(piece)
+    backInput.current?.click()
+  }
+
+  const addBack = async (file: File | undefined) => {
+    const piece = backFor
+    setBackFor(null)
+    if (!file || !piece) return
+    setUploadError(null)
+    setBackBusy(piece.id)
+    try {
+      const image = await preparePhoto(file)
+      const next = await setBackPhoto(piece, image)
+      setPieces((ps) => ps.map((p) => (p.id === piece.id ? next : p)))
+      setBackUrls((prev) => new Map(prev).set(piece.id, URL.createObjectURL(image)))
+    } catch {
+      setUploadError("The back photo couldn't be added. Try a JPG or PNG, and check your connection.")
+    } finally {
+      setBackBusy(null)
+    }
+  }
+
+  const removeBack = async (piece: Piece) => {
+    try {
+      const next = await removeBackPhoto(piece)
+      setPieces((ps) => ps.map((p) => (p.id === piece.id ? next : p)))
+      setBackUrls((prev) => {
+        const m = new Map(prev)
+        m.delete(piece.id)
+        return m
+      })
+    } catch {
+      setUploadError("The back photo couldn't be removed. Try again.")
+    }
   }
 
   const removePiece = async (piece: Piece) => {
@@ -327,6 +374,16 @@ function WardrobePage() {
             hidden
             onChange={(e) => {
               void addPhotos(e.currentTarget.files)
+              e.currentTarget.value = ''
+            }}
+          />
+          <input
+            ref={backInput}
+            type="file"
+            accept="image/*"
+            hidden
+            onChange={(e) => {
+              void addBack(e.currentTarget.files?.[0])
               e.currentTarget.value = ''
             }}
           />
@@ -485,6 +542,27 @@ function WardrobePage() {
                       />
                     </div>
                   )}
+                  {editing && (
+                    <div className="piece-back">
+                      {backBusy === piece.id ? (
+                        <span className="piece-back-on">Adding back photo…</span>
+                      ) : piece.backPath ? (
+                        <>
+                          <span className="piece-back-on">
+                            <TickIcon />
+                            Back photo
+                          </span>
+                          <button type="button" className="text-btn" onClick={() => void removeBack(piece)}>
+                            Remove<span className="sr-only"> the back photo</span>
+                          </button>
+                        </>
+                      ) : (
+                        <button type="button" className="text-btn" onClick={() => pickBack(piece)}>
+                          Add back photo
+                        </button>
+                      )}
+                    </div>
+                  )}
                 </li>
               )
             })}
@@ -510,15 +588,20 @@ function WardrobePage() {
           <h2 id="figure-title" className="figure-title">
             Dress the figure
           </h2>
-          <button
-            type="button"
-            className="text-btn"
-            aria-expanded={measuring}
-            aria-controls={measureId}
-            onClick={() => setMeasuring((v) => !v)}
-          >
-            {body ? 'Your measurements' : 'Add your measurements'}
-          </button>
+          <div className="figure-tools">
+            <button type="button" className="text-btn" onClick={turn.turn}>
+              {turn.back ? 'Show the front' : 'Turn around'}
+            </button>
+            <button
+              type="button"
+              className="text-btn"
+              aria-expanded={measuring}
+              aria-controls={measureId}
+              onClick={() => setMeasuring((v) => !v)}
+            >
+              {body ? 'Your measurements' : 'Add your measurements'}
+            </button>
+          </div>
         </div>
         {measuring && (
           <MeasurementsPanel
@@ -542,6 +625,9 @@ function WardrobePage() {
             urls={urls}
             body={body ?? STANDARD}
             onTakeOff={takeOff}
+            back={turn.back}
+            backUrls={backUrls}
+            turning={turn.turning}
           />
         </div>
         {body && (

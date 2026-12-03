@@ -67,9 +67,9 @@ export type Database = {
         ]
       }
       pieces: {
-        Row: { category: string; created_at: string; from_note: string | null; id: string; image_path: string; is_sample: boolean; label: string | null; owner_id: string }
-        Insert: { category: string; created_at?: string; from_note?: string | null; id?: string; image_path: string; is_sample?: boolean; label?: string | null; owner_id: string }
-        Update: { category?: string; created_at?: string; from_note?: string | null; id?: string; image_path?: string; is_sample?: boolean; label?: string | null; owner_id?: string }
+        Row: { back_image_path: string | null; category: string; created_at: string; from_note: string | null; id: string; image_path: string; is_sample: boolean; label: string | null; owner_id: string }
+        Insert: { back_image_path?: string | null; category: string; created_at?: string; from_note?: string | null; id?: string; image_path: string; is_sample?: boolean; label?: string | null; owner_id: string }
+        Update: { back_image_path?: string | null; category?: string; created_at?: string; from_note?: string | null; id?: string; image_path?: string; is_sample?: boolean; label?: string | null; owner_id?: string }
         Relationships: [
           { foreignKeyName: 'pieces_owner_id_fkey'; columns: ['owner_id']; isOneToOne: false; referencedRelation: 'profiles'; referencedColumns: ['id'] },
         ]

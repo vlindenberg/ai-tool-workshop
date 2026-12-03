@@ -1590,3 +1590,47 @@ a.look-page:hover {
   display: flex;
   gap: var(--space-4);
 }
+
+/* ---------- Turning the figure around ---------- */
+
+/* Squash to edge-on and open out again; Croquis swaps front and back at the midpoint. */
+.croquis.is-turning {
+  transform-origin: 50% 50%;
+  animation: croquis-turn 460ms cubic-bezier(0.65, 0, 0.35, 1);
+}
+@keyframes croquis-turn {
+  50% {
+    transform: scaleX(0.02);
+  }
+}
+.figure-tools {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+.piece-back {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px var(--space-3);
+  font-size: 0.8125rem;
+}
+.piece-back-on {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--ink);
+}
+.piece-back-on svg {
+  width: 16px;
+  height: 16px;
+}
+.piece-back .text-btn {
+  font-size: 0.8125rem;
+}
+.detail-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2) var(--space-4);
+}

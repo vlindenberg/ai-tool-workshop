@@ -1,6 +1,6 @@
 import { Link, createFileRoute } from '@tanstack/react-router'
 import { useEffect, useState } from 'react'
-import { Croquis, figureGeometry } from '../components/Croquis'
+import { Croquis, figureGeometry, mirrorBox, stillView, useTurn } from '../components/Croquis'
 import { FolderPicker } from '../components/FolderPicker'
 import { FollowButton } from '../components/FollowButton'
 import { Monogram } from '../components/LookCard'
@@ -19,14 +19,15 @@ export const Route = createFileRoute('/looks/$id')({
   component: LookDetail,
 })
 
-// The still figure is drawn in this window of the 520 x 780 drawing space.
-const VIEW = { x: 150, w: 320, h: 780 }
 
 function LookDetail() {
   const { id } = Route.useParams()
   const ctx = useLooks()
   const [now] = useState(() => Date.now())
   const [open, setOpen] = useState<SlotId | null>(null)
+  const turn = useTurn()
+  // The still figure shows this window of the 520 x 780 drawing space (mirrored from the back).
+  const VIEW = stillView(turn.back)
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(null)
@@ -89,7 +90,8 @@ function LookDetail() {
 
   // Place the tag beside the tapped piece: to its right on the left half, to its left on the right half.
   const regions = figureGeometry(body).regions
-  const tag = open && dressing[open] ? { slot: open, ...about(open), r: regions[open] } : null
+  const region = (slot: SlotId) => (turn.back ? mirrorBox(regions[slot]) : regions[slot])
+  const tag = open && dressing[open] && !turn.turning ? { slot: open, ...about(open), r: region(open) } : null
   const onRight = tag ? tag.r.x + tag.r.w / 2 > VIEW.x + VIEW.w * 0.62 : false
   const tagStyle = tag
     ? {
@@ -171,6 +173,9 @@ function LookDetail() {
               body={body}
               label={`${title}: ${pieceCount} pieces on a sketched figure`}
               highlight={open}
+              back={turn.back}
+              backUrls={demo ? undefined : ctx.backUrls}
+              turning={turn.turning}
               onPieceTap={(slot) => setOpen((cur) => (cur === slot ? null : slot))}
                 pieceLabel={(slot) => `${about(slot).name}: where it's from`}
               />
@@ -190,9 +195,14 @@ function LookDetail() {
               </div>
             )}
           </div>
-          <p className="detail-hint">
-            {tag ? 'Tap another piece, or the same one to close.' : 'Tap a piece to see where it’s from.'}
-          </p>
+          <div className="detail-tools">
+            <p className="detail-hint">
+              {tag ? 'Tap another piece, or the same one to close.' : 'Tap a piece to see where it’s from.'}
+            </p>
+            <button type="button" className="text-btn" onClick={turn.turn}>
+              {turn.back ? 'Show the front' : 'Turn around'}
+            </button>
+          </div>
         </section>
       </div>
     </main>

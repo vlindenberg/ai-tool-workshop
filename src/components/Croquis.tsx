@@ -1,4 +1,4 @@
-import { useId } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import type { KeyboardEvent } from 'react'
 import type { Measurements } from '../lib/body'
 import { STANDARD } from '../lib/body'
@@ -166,6 +166,33 @@ export function figureGeometry(m: Measurements) {
   return { paths, head, regions, notes }
 }
 
+/** The window a still figure (feed cards, look page) shows. Seen from the back the figure is mirrored, so the window is too. */
+export const stillView = (back = false) => ({ x: back ? 2 * CX - 470 : 150, w: 320, h: H })
+
+/** Mirror a region of the drawing for the back view. */
+export const mirrorBox = <T extends { x: number; w: number }>(r: T): T => ({ ...r, x: 2 * CX - r.x - r.w })
+
+const TURN_MS = 460
+
+/** Turn the figure around: a quick squash to edge-on, swap sides, and back out. Instant with reduced motion. */
+export function useTurn() {
+  const [back, setBack] = useState(false)
+  const [turning, setTurning] = useState(false)
+  const timers = useRef<number[]>([])
+  useEffect(() => () => timers.current.forEach((t) => window.clearTimeout(t)), [])
+  const turn = () => {
+    if (turning) return
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setBack((b) => !b)
+      return
+    }
+    setTurning(true)
+    timers.current.push(window.setTimeout(() => setBack((b) => !b), TURN_MS / 2))
+    timers.current.push(window.setTimeout(() => setTurning(false), TURN_MS))
+  }
+  return { back, turning, turn }
+}
+
 // Paint order: layer behind everything, extras last.
 const ORDER: SlotId[] = ['layer', 'dress', 'bottom', 'top', 'shoes', 'extra']
 const SIDES: Record<SlotId, 1 | -1> = { layer: 1, top: -1, bottom: -1, dress: -1, shoes: 1, extra: 1 }
@@ -185,9 +212,14 @@ type Props = {
   onPieceTap?: (slot: SlotId) => void
   /** Accessible name for a tappable piece. */
   pieceLabel?: (slot: SlotId) => string
+  /** Seen from behind: the drawing is mirrored, and each piece shows its back photo (or its front, mirrored). */
+  back?: boolean
+  backUrls?: Map<string, string>
+  /** Mid-turn (see useTurn). */
+  turning?: boolean
 }
 
-export function Croquis({ dressing, urls, body, onTakeOff, label, highlight, wide, onPieceTap, pieceLabel }: Props) {
+export function Croquis({ dressing, urls, body, onTakeOff, label, highlight, wide, onPieceTap, pieceLabel, back = false, backUrls, turning }: Props) {
   const readOnly = !onTakeOff
   const tap = onTakeOff ?? onPieceTap
   const tappable = Boolean(tap)
@@ -205,10 +237,10 @@ export function Croquis({ dressing, urls, body, onTakeOff, label, highlight, wid
 
   return (
     <svg
-      className={readOnly ? 'croquis croquis--still' : 'croquis'}
-      viewBox={readOnly && !wide ? `150 0 320 ${H}` : `0 0 ${W} ${H}`}
+      className={[readOnly ? 'croquis croquis--still' : 'croquis', turning ? 'is-turning' : ''].filter(Boolean).join(' ')}
+      viewBox={readOnly && !wide ? `${stillView(back).x} 0 320 ${H}` : `0 0 ${W} ${H}`}
       role="img"
-      aria-label={label ?? 'Sketched figure wearing the pieces you picked'}
+      aria-label={`${label ?? 'Sketched figure wearing the pieces you picked'}${back ? ', seen from the back' : ''}`}
     >
       <defs>
         {ORDER.map((slot) => {
@@ -221,6 +253,7 @@ export function Croquis({ dressing, urls, body, onTakeOff, label, highlight, wid
         })}
       </defs>
 
+      <g transform={back ? `matrix(-1 0 0 1 ${2 * CX} 0)` : undefined}>
       <g className="croquis-figure">
         <ellipse cx={head.cx} cy={head.cy} rx={head.rx} ry={head.ry} />
         {paths.map((d, i) => (
@@ -234,7 +267,7 @@ export function Croquis({ dressing, urls, body, onTakeOff, label, highlight, wid
         ))}
       </g>
 
-      {!readOnly && !dressing.extra && (
+      {!readOnly && !back && !dressing.extra && (
         <rect
           className="target"
           x={regions.extra.x}
@@ -247,8 +280,11 @@ export function Croquis({ dressing, urls, body, onTakeOff, label, highlight, wid
 
       {ORDER.map((slot) => {
         const id = dressing[slot]
-        const url = id ? urls.get(id) : undefined
-        if (!id || !url) return null
+        const front = id ? urls.get(id) : undefined
+        if (!id || !front) return null
+        // From behind, a back photo is shown the right way round; without one, the front shows mirrored.
+        const backUrl = back ? backUrls?.get(id) : undefined
+        const url = backUrl ?? front
         const r = regions[slot]
         const cx = r.x + r.w / 2
         const cy = r.y + r.h / 2
@@ -276,6 +312,7 @@ export function Croquis({ dressing, urls, body, onTakeOff, label, highlight, wid
                 height={r.h}
                 preserveAspectRatio="xMidYMid slice"
                 clipPath={`url(#clip-${uid}-${slot})`}
+                transform={backUrl ? `matrix(-1 0 0 1 ${2 * cx} 0)` : undefined}
               />
               <rect
                 className="tape"
@@ -290,8 +327,17 @@ export function Croquis({ dressing, urls, body, onTakeOff, label, highlight, wid
           </g>
         )
       })}
+      </g>
 
-      {!readOnly && noteSlots.map((slot) => {
+      {!readOnly && back && (
+        <g className="note note--on" aria-hidden="true">
+          <text className="croquis-side" x={20} y={56}>
+            from the back
+          </text>
+        </g>
+      )}
+
+      {!readOnly && !back && noteSlots.map((slot) => {
         const n = notes[slot]
         const on = Boolean(dressing[slot])
         const label = on ? SLOT_LABELS[slot].toLowerCase() : n.empty

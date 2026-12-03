@@ -3,7 +3,7 @@
 import { supabase } from './supabase'
 import type { CategoryId, Dressing } from './wardrobe'
 
-export type PieceInfo = { id: string; category: CategoryId; imagePath: string; label?: string; from?: string }
+export type PieceInfo = { id: string; category: CategoryId; imagePath: string; backPath?: string; label?: string; from?: string }
 
 export type PublishedLook = {
   id: string
@@ -20,7 +20,7 @@ export async function listPublished(): Promise<PublishedLook[]> {
   const { data, error } = await supabase
     .from('looks')
     .select(
-      'id, name, occasion, created_at, published_at, likes_count, profiles(id, name, handle), look_pieces(slot, piece_id, pieces(id, category, image_path, label, from_note))',
+      'id, name, occasion, created_at, published_at, likes_count, profiles(id, name, handle), look_pieces(slot, piece_id, pieces(id, category, image_path, back_image_path, label, from_note))',
     )
     .eq('published', true)
     .order('published_at', { ascending: false })
@@ -31,7 +31,7 @@ export async function listPublished(): Promise<PublishedLook[]> {
     const pieces: PieceInfo[] = []
     for (const lp of r.look_pieces) {
       const p = lp.pieces
-      if (p) pieces.push({ id: p.id, category: p.category as CategoryId, imagePath: p.image_path, label: p.label ?? undefined, from: p.from_note ?? undefined })
+      if (p) pieces.push({ id: p.id, category: p.category as CategoryId, imagePath: p.image_path, backPath: p.back_image_path ?? undefined, label: p.label ?? undefined, from: p.from_note ?? undefined })
     }
     return [
       {

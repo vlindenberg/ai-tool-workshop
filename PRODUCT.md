@@ -33,6 +33,7 @@ Confirmed:
 - Users build a personal wardrobe by uploading photos of their own clothes.
 - Users create outfits by combining items from their wardrobe.
 - Users can follow other people; the Looks feed has Everyone, Following and Yours views, and can be filtered by occasion (Everyday, Work, Date night, Girls' night, Party, Weekend, Travel). Looks are tagged with an occasion when saved.
+- The figure can turn around (a "Turn around" button on the wardrobe and on each look). Seen from the back, a piece shows its optional back photo, which the owner adds under Edit pieces; without one, its front photo is shown mirrored.
 - Users can save any look, their own or someone else's, into folders they create, from the feed, the look detail page or when saving.
 - Opening a look shows each piece with where it's from, in the owner's words (a shop, secondhand, a gift, how long they've had it). Users note this on their own pieces. It's information, never a buy link (principle 3).
 - Users have a profile (name, handle, short bio) and can publish looks they've saved. Published looks appear in a Looks feed, where people can like looks and open each other's profiles. Publishing is a choice made when saving, and can be undone from the profile.
